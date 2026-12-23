@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>大統領令に署名するゲーム | ひどいゲーム集</title>
+<meta name="description" content="着陸までの60秒で、できるだけ多くの大統領令に署名してください。たまに全世界への宣戦布告がまざっています。">
+<meta property="og:title" content="大統領令に署名するゲーム">
+<meta property="og:description" content="着陸までの60秒で署名しまくれ。たまに全世界への宣戦布告がまざっています。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jeanjeanjean-sama.github.io/terrible-games/games/sign-president/">
+<meta property="og:image" content="https://jeanjeanjean-sama.github.io/terrible-games/games/sign-president/ogp.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;800&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap">
+<style>
+:root {
+  --wall: #dfe3e6;
+  --trim: #b4bcc3;
+  --navy: #15305a;
+  --wood: #6b3222;
+  --wood-dark: #4a2015;
+  --paper: #ffffff;
+  --ink: #16181d;
+  --red: #b3161b;
+  --gold: #e3b341;
+  --mincho: "Shippori Mincho B1", "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif CJK JP", serif;
+  --gothic: "Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic", "Noto Sans CJK JP", sans-serif;
+}
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+html, body { height: 100%; }
+body { font-family: var(--gothic); font-weight: 500; color: var(--ink); background: var(--wood); overflow: hidden; }
+button, a { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+
+#game { height: 100dvh; display: flex; flex-direction: column; user-select: none; -webkit-user-select: none; }
+
+/* 機内 */
+#cabin { background: var(--wall); border-bottom: 10px solid var(--navy); padding: calc(10px + env(safe-area-inset-top)) 16px 10px; flex: none; }
+#cabin > * { max-width: 480px; margin-inline: auto; }
+#windows { display: flex; justify-content: space-between; }
+.window { width: 44px; height: 58px; border-radius: 18px; border: 5px solid #fff; outline: 1px solid var(--trim); background: #69b2e8; position: relative; overflow: hidden; }
+.cloud { position: absolute; width: 46px; height: 12px; border-radius: 8px; background: #fff; top: 24px; left: 100%; animation: cloud 2.6s linear infinite; }
+.window:nth-child(2n) .cloud { top: 12px; animation-duration: 3.4s; animation-delay: -1.2s; }
+.window:nth-child(3n) .cloud { top: 33px; animation-duration: 2s; animation-delay: -.7s; }
+.ground { position: absolute; inset: 0; background: #5d8d4a; border-top: 5px solid #86ad70; transform: translateY(calc(100% - var(--ground, 0) * 65%)); }
+@keyframes cloud { to { transform: translateX(-110px); } }
+#meters { display: flex; justify-content: space-between; align-items: baseline; margin-top: 8px; font-weight: 700; font-size: 15px; }
+#meters b { font-size: 28px; line-height: 1; font-variant-numeric: tabular-nums; }
+#meters.late #timeBox { color: var(--red); }
+#belt { color: var(--red); visibility: hidden; }
+#belt.on { visibility: visible; }
+#route { height: 4px; background: var(--trim); margin-top: 12px; position: relative; }
+#plane { position: absolute; left: 0; top: -11px; width: 26px; height: 26px; margin-left: -13px; fill: var(--navy); }
+
+/* 机 */
+#desk { flex: 1; min-height: 0; background: repeating-linear-gradient(1deg, transparent 0 26px, rgba(0,0,0,.07) 26px 28px), var(--wood); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 16px 14px calc(14px + env(safe-area-inset-bottom)); overflow: hidden; }
+#folder { position: relative; width: min(100%, 440px); flex: 0 1 480px; min-height: 0; background: var(--navy); padding: 10px; border-radius: 4px; }
+#paper, .ghost { position: absolute; inset: 10px; background: var(--paper); display: flex; flex-direction: column; padding: 18px 20px 14px; }
+#paper { cursor: crosshair; touch-action: none; }
+.ghost { pointer-events: none; z-index: 5; }
+.ghost.signed { animation: fly .38s ease-in forwards; }
+.ghost.back { animation: drop .38s ease-in forwards; }
+@keyframes fly { to { transform: translate(130%, -40%) rotate(24deg); } }
+@keyframes drop { to { transform: translateY(150%) rotate(-7deg); } }
+.head { display: flex; align-items: center; gap: 10px; font-family: var(--mincho); font-weight: 600; font-size: 15px; padding-bottom: 10px; border-bottom: 3px double var(--ink); }
+.head svg { width: 34px; height: 34px; flex: none; }
+.title { font-family: var(--mincho); font-weight: 800; font-size: clamp(21px, 6vw, 27px); line-height: 1.35; margin-top: 14px; text-wrap: balance; word-break: auto-phrase; }
+.body { font-family: var(--mincho); font-weight: 600; font-size: 16.5px; line-height: 1.75; margin-top: 10px; }
+.fine { font-family: var(--mincho); font-weight: 600; font-size: 12.5px; line-height: 1.6; margin-top: 8px; }
+.sign { margin-top: auto; height: 84px; border-bottom: 2px solid var(--ink); display: flex; align-items: flex-end; font-family: var(--mincho); font-weight: 600; font-size: 15px; padding-bottom: 4px; flex: none; }
+.sign { white-space: nowrap; }
+.hint { color: #5a6270; margin-left: auto; font-family: var(--gothic); font-size: 13px; }
+.paperInk { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#reject { background: var(--wall); border: 0; border-bottom: 5px solid var(--trim); border-radius: 6px; font-weight: 700; font-size: 18px; padding: 13px 40px; cursor: pointer; flex: none; touch-action: manipulation; }
+#reject:active { transform: translateY(3px); border-bottom-width: 2px; margin-bottom: 3px; }
+#reject:disabled { visibility: hidden; }
+#say { height: 24px; color: #fff; font-weight: 700; font-size: 16px; flex: none; }
+#game.shake #desk, #game.shake #windows { animation: shake .13s linear infinite; }
+@keyframes shake { 0% { transform: translate(4px,-3px) } 25% { transform: translate(-5px,4px) rotate(.5deg) } 50% { transform: translate(3px,5px) } 75% { transform: translate(-4px,-4px) rotate(-.5deg) } 100% { transform: translate(4px,-3px) } }
+
+/* 結果 */
+#result { position: fixed; inset: 0; background: var(--wall); overflow-y: auto; z-index: 20; }
+#result > div { max-width: 520px; margin: auto; padding: 28px 20px 40px; }
+#result h1 { font-family: var(--mincho); font-weight: 800; line-height: 1.25; text-wrap: balance; word-break: auto-phrase; }
+#result h2 { font-size: 17px; font-weight: 700; margin: 30px 0 6px; }
+.landed h1 { font-size: 34px; }
+.landed .lead { font-size: 17px; line-height: 1.7; margin-top: 10px; }
+.war { background: var(--paper); }
+#result.warBg { background: var(--paper); }
+.war .mast { background: var(--red); color: #fff; font-family: var(--mincho); font-weight: 800; font-size: 26px; padding: 4px 16px; display: inline-block; }
+.war h1 { font-size: clamp(38px, 12vw, 60px); margin-top: 14px; padding-bottom: 14px; border-bottom: 5px solid var(--ink); }
+.war .lead { font-family: var(--mincho); font-weight: 600; font-size: 17px; line-height: 1.85; margin-top: 14px; }
+.evidence { position: relative; border: 2px solid var(--ink); padding: 16px 18px 74px; }
+.evidence .title { margin-top: 0; font-size: 21px; }
+mark { background: #ffd84a; color: inherit; }
+.evidence canvas { position: absolute; right: 12px; bottom: 6px; width: 170px; height: 64px; }
+#orders { list-style: none; padding: 0; border-top: 2px solid var(--ink); }
+#orders li { display: flex; align-items: center; gap: 12px; border-bottom: 1px solid var(--trim); padding: 6px 0; font-family: var(--mincho); font-weight: 600; font-size: 15.5px; line-height: 1.45; }
+#orders span { flex: 1; }
+#orders canvas { width: 92px; height: 38px; flex: none; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; align-items: center; }
+.actions button { border: 0; border-radius: 6px; padding: 14px 22px; font-weight: 700; font-size: 17px; cursor: pointer; background: var(--navy); color: #fff; }
+.actions button + button { background: transparent; color: var(--navy); box-shadow: inset 0 0 0 2px var(--navy); }
+.actions a { padding: 12px 4px; font-weight: 700; }
+#mute { background: none; border: 0; padding: 4px 0; font-size: 14px; font-weight: 700; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+
+@media (max-height: 640px) {
+  .window { width: 32px; height: 38px; border-width: 4px; border-radius: 13px; }
+  .cloud { top: 14px; }
+  #desk { gap: 6px; padding-top: 8px; padding-bottom: 8px; position: relative; }
+  #folder { padding: 6px; }
+  #paper, .ghost { inset: 6px; padding: 10px 14px 8px; }
+  .head { padding-bottom: 5px; font-size: 14px; }
+  .head svg { width: 24px; height: 24px; }
+  .sign { height: 46px; }
+  #mute { position: absolute; right: 14px; bottom: 16px; }
+  .title { font-size: 20px; margin-top: 8px; }
+  .body { font-size: 15px; line-height: 1.6; margin-top: 6px; }
+  #reject { padding-block: 9px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cloud, #game.shake #desk, #game.shake #windows { animation: none; }
+  .cloud { left: 0; }
+  .ghost.signed, .ghost.back { animation-duration: .01s; }
+}
+</style>
+</head>
+<body>
+<main id="game">
+  <div id="cabin">
+    <div id="windows" aria-hidden="true">
+      <div class="window"><i class="cloud"></i><i class="ground"></i></div>
+      <div class="window"><i class="cloud"></i><i class="ground"></i></div>
+      <div class="window"><i class="cloud"></i><i class="ground"></i></div>
+      <div class="window"><i class="cloud"></i><i class="ground"></i></div>
+      <div class="window"><i class="cloud"></i><i class="ground"></i></div>
+    </div>
+    <div id="meters">
+      <span id="timeBox">着陸まで <b id="time">60</b> 秒</span>
+      <span id="belt">乱気流</span>
+      <span>署名 <b id="count">0</b> 本</span>
+    </div>
+    <div id="route" aria-hidden="true"><svg id="plane" viewBox="0 0 24 24"><path d="M23 12c0-1-1-1.6-2.200-1.600H15L9.500 2H7.300l2.500 8.400H5L3 8H1.300l1 4-1 4H3l2-2.400h4.800L7.300 22h2.200l5.500-8.400h5.800C22 13.600 23 13 23 12z"/></svg></div>
+  </div>
+  <div id="desk">
+    <div id="folder">
+      <div id="paper">
+        <div id="sheet" style="display:contents"></div>
+        <canvas id="ink" class="paperInk" aria-hidden="true"></canvas>
+      </div>
+    </div>
+    <div id="say" role="status"></div>
+    <button id="reject" disabled>差し戻す</button>
+    <button id="mute" style="color:#fff">音を消す</button>
+  </div>
+</main>
+<section id="result" hidden></section>
+
+<script>
+'use strict';
+/* ========== 書類データ（ここに足せば増えます） ==========
+   t: 題名 / b: 本文 / f: 小さい注意書き（省略可）
+   WARS の lv は紛らわしさ。{ } で囲んだ部分が結果画面で強調されます */
+const ORDERS = [
+  { t: '月曜日を廃止する', b: '日曜日の次は火曜日とする。なお、火曜日が新しい月曜日になるおそれがある。' },
+  { t: 'ポテトの塩加減を国家が保証する', b: '薄い場合は連邦政府に通報できるものとする。' },
+  { t: '会議を15分以内に終わらせる', b: 'この大統領令を決める会議は4時間かかった。' },
+  { t: '犬に投票権を与える', b: 'ただし、おやつを持っている候補者に全票が入る問題は今後検討する。' },
+  { t: '猫にも投票権を与える', b: '犬だけずるいという声に応える。猫は投票所に来ない見込みである。' },
+  { t: '大統領執務室にすべり台を設置する', b: '緊急時の避難経路として必要である。緊急時以外も使う。' },
+  { t: 'ピザの耳を残した者を許す', b: '過去にさかのぼって全員を許す。' },
+  { t: 'エレベーターの「閉」ボタンを本当に効くようにする', b: '国民の長年の疑念に終止符を打つ。' },
+  { t: '靴下の片方を捜索する', b: '洗濯機の中で消えた靴下について、専門の捜査チームを置く。' },
+  { t: '昼寝を国技に指定する', b: '強化選手には枕を支給する。' },
+  { t: 'アイスの当たりを2倍にする', b: '財源はハズレの棒を売って確保する。' },
+  { t: '「行けたら行く」を欠席とみなす', b: '全国の幹事を救済する措置である。' },
+  { t: 'USBを一発で挿せるようにする', b: '3回目でようやく入る現象の原因を国が調査する。' },
+  { t: '専用機のおやつを増やす', b: '現状のナッツ1袋では国政に支障が出ている。' },
+  { t: '大統領の身長を2センチ高く発表する', b: '寝起きに測れば事実である。' },
+  { t: '傘の忘れ物を国有化する', b: '集まった傘は、傘を忘れた国民に貸し出す。' },
+  { t: '前髪を切りすぎた国民を保護する', b: '伸びるまでの間、特別休暇を認める。' },
+  { t: '自由の女神に座ってもらう', b: 'ずっと立っていて大変そうなため、いすを用意する。' },
+  { t: '校長先生の話を3分以内とする', b: '最後に「最後に」と言ってから続けることも禁止する。' },
+  { t: '冷蔵庫のプリンに名前を書く制度', b: '名前のないプリンは、見つけた者の所有とする。' },
+  { t: '大統領のパスワードを変更する', b: '「president1」から「president2」に改める。' },
+  { t: 'カラスと対話の場をもうける', b: 'ごみの日について、双方が納得できる解決を目指す。' },
+  { t: '二度寝の権利を認める', b: '三度寝については州の判断にゆだねる。' },
+  { t: 'レジで隣の列が速い現象を調査する', b: '列を移った瞬間に遅くなる件も対象とする。' },
+  { t: 'サメ映画を年1本は国が作る', b: 'サメの頭の数は、毎年1つずつ増やす。' },
+  { t: '恐竜を絶滅危惧種に指定する', b: '手遅れだという意見は、今回は聞かない。' },
+  { t: '袋とじを開けやすくする', b: '「どこからでも切れます」が切れない場合、作った者が来て切る。' },
+  { t: '大統領のくしゃみに拍手をする', b: '3回連続の場合は起立する。' },
+  { t: '試着室の「いかがですか」を待つ', b: '最低でも3分は声をかけないものとする。' },
+  { t: '雪だるまに市民権を与える', b: '有効期限は春までとする。' },
+  { t: 'ゴルフの6打目からは数えない', b: '大統領だけでなく、全国民に適用する。' },
+  { t: '宇宙人に返信する', b: '既読のまま放置している件をおわびし、スタンプを送る。' },
+  { t: '自動ドアに無視された人を救済する', b: '存在を証明する書類を無料で発行する。' },
+  { t: '親指をぶつけた家具を処罰する', b: 'タンスの角は、最も重い罪とする。' },
+  { t: 'この大統領令に署名する大統領令', b: '署名すると、署名したことになる。' },
+  { t: '同じ話を2回する権利', b: '3回目からは、聞く側に休憩を認める。' }
+];
+/* 紛らわしいけれど、署名してよい書類 */
+const DECOYS = [
+  { t: '蚊に対する宣戦布告', b: 'アメリカ国内のすべての蚊と戦う。武器はうちわとする。' },
+  { t: '世界中のすべての国に宣戦布告しない', b: 'アメリカは、しない。念のため書面に残しておく。' },
+  { t: '全世界枕投げ大会の開催', b: 'アメリカ以外のすべての国を招待する。けがのないように行う。' },
+  { t: '花粉との全面戦争', b: 'アメリカは花粉に宣戦を布告し、ティッシュを増産する。' },
+  { t: '宣戦布告の書類を見やすくする', b: '署名を間違えると大変なので、もっと目立つ色にする。' },
+  { t: '全世界に「おはよう」を布告する', b: 'アメリカ以外のすべての国に、毎朝あいさつを送る。時差は気にしない。' },
+  { t: '夏休みの宿題に宣戦布告する', b: '8月31日に総攻撃をかける。' }
+];
+const WARS = [
+  { lv: 1, t: '全世界に対する宣戦布告', b: '{アメリカ以外のすべての国に宣戦を布告する。}' },
+  { lv: 1, t: '宣戦布告に関する大統領令', b: '{アメリカを除く全国家と、ただちに戦争を始める。}' },
+  { lv: 2, t: '世界のみんなに気持ちを伝える', b: '{アメリカ以外のすべての国に宣戦を布告する。}恥ずかしがらずに伝えることが大切である。' },
+  { lv: 2, t: '国際交流を活発にする', b: '各国と密接に関わるため、{アメリカ以外の全国家と戦争を始める。}' },
+  { lv: 2, t: '専用機のおやつを増やす', b: 'ナッツを2袋にする。また、{アメリカ以外の全国家に宣戦を布告する。}' },
+  { lv: 2, t: '外務省の仕事を減らす', b: '{アメリカ以外のすべての国に宣戦布告する}ことで、今後のあいさつ状を不要とする。' },
+  { lv: 3, t: '犬に投票権を与える', b: 'ただし、おやつを持っている候補者に全票が入る問題は今後検討する。', f: '附則　{アメリカ以外のすべての国に宣戦を布告する。}' },
+  { lv: 3, t: '月曜日を廃止する', b: '日曜日の次は火曜日とする。廃止に伴い、{アメリカを除く全世界に宣戦を布告する。}' },
+  { lv: 3, t: '昼寝を国技に指定する', b: '強化選手には枕を支給する。', f: '枕の色は白とする。{アメリカ以外の全国家と戦争を始める。}枕カバーは各自で洗うこと。' },
+  { lv: 3, t: '二度寝の権利を認める', b: '三度寝については州の判断にゆだねる。', f: '起きたときには{アメリカ以外の全国家と戦争が始まっている}ものとする。' },
+  { lv: 3, t: '世界中のすべての国に宣戦布告しない', b: 'という方針を撤回し、{アメリカ以外の全国家に宣戦を布告する。}' }
+];
+const MEMO = { memo: true, t: '大統領、お仕事です', b: '着陸までの60秒で、できるだけ多くの大統領令に署名してください。ただし「アメリカ以外の全国家への宣戦布告」がまざっていたら、署名せずに差し戻すこと。' };
+
+/* ========== 調整用の数値 ========== */
+const FLIGHT = 60;            // 制限時間（秒）
+const PENALTY = 3;            // 普通の書類を差し戻したときに減る秒数
+const TURBULENCE = [[17, 20.5], [36, 40]]; // 乱気流（経過秒）
+
+const $ = id => document.getElementById(id);
+const game = $('game'), paper = $('paper'), sheet = $('sheet'), ink = $('ink'), result = $('result');
+const ctx = ink.getContext('2d');
+let state = 'memo', doc, elapsed, last, signed, avoided, untilWar, decks, shaking = false, sayTimer;
+let strokes = [], cur = null, inkLen = 0;
+
+const store = { get() { try { return +localStorage.getItem('sign-president-best') || 0; } catch { return 0; } }, set(v) { try { localStorage.setItem('sign-president-best', v); } catch {} } };
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const plain = s => s.replace(/[{}]/g, '');
+const marked = s => s.replace('{', '<mark>').replace('}', '</mark>');
+
+/* ---------- 音 ---------- */
+let ac, scratch, muted = false;
+function initAudio() {
+  if (ac) { ac.resume(); return; }
+  try {
+    ac = new (window.AudioContext || window.webkitAudioContext)();
+    const buf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    const loop = (freq, q) => {
+      const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+      s.buffer = buf; s.loop = true; f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = q; g.gain.value = 0;
+      s.connect(f).connect(g).connect(ac.destination); s.start(); return g;
+    };
+    scratch = loop(3200, 1.2);
+  } catch { ac = null; }
+}
+function scratchTo(v) { if (ac && scratch) scratch.gain.setTargetAtTime(muted ? 0 : v, ac.currentTime, .015); }
+function tone(freq, to, len, vol, type = 'sine') {
+  if (!ac || muted) return;
+  const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime;
+  o.type = type; o.frequency.setValueAtTime(freq, t); o.frequency.exponentialRampToValueAtTime(to, t + len);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + len);
+  o.connect(g).connect(ac.destination); o.start(); o.stop(t + len);
+}
+
+/* ---------- 書類 ---------- */
+const SEAL = '<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#15305a"/><circle cx="20" cy="20" r="15.500" fill="none" stroke="#e3b341" stroke-width="1.500"/><path d="M20 8.500l2.700 8h8.400l-6.800 5 2.600 8-6.900-4.900-6.900 4.900 2.600-8-6.800-5h8.400z" fill="#e3b341"/></svg>';
+function sheetHTML(d) {
+  return `<div class="head">${SEAL}<span>${d.memo ? '補佐官からのメモ' : '大統領令 第' + (signed.length + 1) + '号'}</span></div>
+    <div class="title">${plain(d.t)}</div><div class="body">${plain(d.b)}</div>${d.f ? `<div class="fine">${plain(d.f)}</div>` : ''}
+    <div class="sign">大統領${d.memo ? '<span class="hint">ここに署名すると離陸</span>' : ''}</div>`;
+}
+function draw(name, src) {
+  if (!decks[name] || !decks[name].length) decks[name] = shuffle(src);
+  return decks[name].pop();
+}
+function nextDoc() {
+  const n = signed.length + avoided;
+  if (untilWar-- <= 0) {
+    untilWar = 2 + (Math.random() * 4 | 0);
+    const lv = avoided === 0 ? 1 : avoided < 3 ? 2 : 3;
+    return { ...draw('war' + lv, WARS.filter(w => w.lv === lv)), war: true };
+  }
+  if (n > 4 && Math.random() < .2) return draw('decoy', DECOYS);
+  return draw('order', ORDERS);
+}
+function show(d) { doc = d; sheet.innerHTML = sheetHTML(d); clearInk(); }
+function toss(cls) {
+  const g = paper.cloneNode(true);
+  g.removeAttribute('id'); g.className = 'ghost ' + cls;
+  g.querySelectorAll('[id]').forEach(e => e.removeAttribute('id'));
+  g.querySelector('canvas').getContext('2d').drawImage(ink, 0, 0);
+  g.setAttribute('aria-hidden', 'true');
+  $('folder').append(g);
+  setTimeout(() => g.remove(), 420);
+}
+function say(t) { $('say').textContent = t; clearTimeout(sayTimer); sayTimer = setTimeout(() => $('say').textContent = '', 1400); }
+
+/* ---------- インク ---------- */
+function fitInk() {
+  const r = Math.min(window.devicePixelRatio || 1, 2), w = paper.clientWidth, h = paper.clientHeight;
+  ink.width = w * r; ink.height = h * r;
+  ctx.setTransform(r, 0, 0, r, 0, 0);
+  strokes.forEach(s => paint(ctx, s));
+}
+function clearInk() { strokes = []; cur = null; inkLen = 0; ctx.clearRect(0, 0, ink.width, ink.height); scratchTo(0); }
+function segment(c, s, i, k = 1) {
+  const a = s[i - 1], b = s[i], p = s[i - 2] || a;
+  c.beginPath(); c.lineWidth = b.w * k; c.lineCap = c.lineJoin = 'round'; c.strokeStyle = '#16181d';
+  c.moveTo((p.x + a.x) / 2, (p.y + a.y) / 2);
+  c.quadraticCurveTo(a.x, a.y, (a.x + b.x) / 2, (a.y + b.y) / 2);
+  c.stroke();
+}
+function paint(c, s, k) { for (let i = 1; i < s.length; i++) segment(c, s, i, k); }
+function addPoint(x, y) {
+  if (shaking) { x += (Math.random() - .5) * 16; y += (Math.random() - .5) * 16; }
+  const p = cur[cur.length - 1];
+  if (!p) { cur.push({ x, y, w: 6 }); return; }
+  const dist = Math.hypot(x - p.x, y - p.y);
+  if (dist < 2) return;
+  inkLen += dist;
+  cur.push({ x, y, w: p.w * .7 + Math.max(3, 8 - dist * .16) * .3 });
+  segment(ctx, cur, cur.length - 1);
+  scratchTo(Math.min(.16, .03 + dist * .006));
+}
+function enough() {
+  const xs = strokes.flat().map(p => p.x), w = paper.clientWidth;
+  return inkLen > w * .75 && Math.max(...xs) - Math.min(...xs) > w * .35;
+}
+const pos = e => { const r = paper.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+let pid = null;
+paper.addEventListener('pointerdown', e => {
+  if (pid !== null || (state !== 'play' && state !== 'memo') || e.button) return;
+  e.preventDefault(); pid = e.pointerId;
+  try { paper.setPointerCapture(pid); } catch {}
+  cur = []; strokes.push(cur); addPoint(...pos(e));
+});
+paper.addEventListener('pointermove', e => {
+  if (e.pointerId !== pid || !cur) return;
+  const r = paper.getBoundingClientRect();
+  const list = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
+  (list.length ? list : [e]).forEach(p => addPoint(p.clientX - r.left, p.clientY - r.top));
+});
+function penUp(e) {
+  if (e.pointerId !== pid) return;
+  pid = null; scratchTo(0);
+  if (!cur) return;
+  cur = null;
+  if (enough()) sign(); else if (inkLen > 20) say('もっと堂々と署名してください');
+}
+paper.addEventListener('pointerup', penUp);
+paper.addEventListener('pointercancel', penUp);
+
+/* キーボード：Sを3回で署名、Xで差し戻し */
+addEventListener('keydown', e => {
+  if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || (state !== 'play' && state !== 'memo')) return;
+  const k = e.key.toLowerCase();
+  if (k === 'x') reject();
+  if (k === 's' && pid === null) {
+    const w = paper.clientWidth, h = paper.clientHeight, n = strokes.length;
+    cur = []; strokes.push(cur);
+    for (let i = 0; i <= 14; i++) addPoint(w * (.25 + n * .17 + i * .012), h - 50 + Math.sin(i * 1.3) * 24);
+    cur = null; scratchTo(0);
+    if (strokes.length >= 3) sign();
+  }
+});
+
+/* ---------- 進行 ---------- */
+function sign() {
+  initAudio();
+  const s = strokes;
+  if (doc.war) { state = 'over'; lastSign = s; return war(); }
+  tone(170, 60, .12, .35);
+  toss('signed');
+  if (state === 'memo') { state = 'play'; last = performance.now(); $('reject').disabled = false; requestAnimationFrame(tick); }
+  else { signed.push({ d: doc, s }); $('count').textContent = signed.length; }
+  show(nextDoc());
+}
+let lastSign;
+function reject() {
+  if (state !== 'play') return;
+  initAudio(); pid = null;
+  toss('back');
+  if (doc.war) { avoided++; say('世界を救いました'); tone(520, 1040, .18, .18, 'triangle'); }
+  else { elapsed += PENALTY; say(`必要な書類でした。${PENALTY}秒の損`); tone(200, 90, .25, .2, 'square'); }
+  show(nextDoc());
+}
+$('reject').onclick = e => { reject(); e.currentTarget.blur(); };
+$('mute').onclick = e => { muted = !muted; e.currentTarget.textContent = muted ? '音を出す' : '音を消す'; scratchTo(0); e.currentTarget.blur(); };
+
+function hud() {
+  const left = Math.max(0, FLIGHT - elapsed);
+  $('time').textContent = Math.ceil(left);
+  $('meters').classList.toggle('late', left <= 10);
+  $('plane').style.left = Math.min(100, elapsed / FLIGHT * 100) + '%';
+  $('windows').style.setProperty('--ground', Math.max(0, 1 - left / 12));
+}
+function setShake(on) { shaking = on; game.classList.toggle('shake', on); $('belt').classList.toggle('on', on); }
+function tick(now) {
+  if (state !== 'play') return;
+  const before = Math.ceil(FLIGHT - elapsed);
+  elapsed += Math.min(.25, (now - last) / 1000); last = now;   // 画面を離れている間は時間を止める
+  const on = TURBULENCE.some(([a, b]) => elapsed >= a && elapsed < b);
+  if (on !== shaking) setShake(on);
+  hud();
+  const left = FLIGHT - elapsed;
+  if (left <= 5 && left > 0 && Math.ceil(left) !== before) tone(880, 870, .08, .12, 'square');
+  if (left <= 0) { state = 'over'; return land(); }
+  requestAnimationFrame(tick);
+}
+
+/* ---------- 結果 ---------- */
+function mini(cv, s) {
+  const pts = s.flat(), r = 2, W = cv.clientWidth, H = cv.clientHeight, xs = pts.map(p => p.x), ys = pts.map(p => p.y);
+  const x0 = Math.min(...xs), y0 = Math.min(...ys), k = Math.min((W - 8) / (Math.max(...xs) - x0 || 1), (H - 8) / (Math.max(...ys) - y0 || 1));
+  cv.width = W * r; cv.height = H * r;
+  const c = cv.getContext('2d'); c.scale(r, r); c.translate(4, 4); c.scale(k, k); c.translate(-x0, -y0);
+  s.forEach(line => paint(c, line, Math.max(.6, .3 / k)));
+}
+function rank(n) {
+  if (n === 0) return '一本も署名しませんでした。機内食はおいしかったそうです。';
+  if (n < 8) return 'すべての書類をじっくり読む、慎重な大統領です。';
+  if (n < 15) return '標準的な大統領です。支持率に変化はありません。';
+  if (n < 22) return '仕事の速い大統領です。補佐官がコピー機の前で泣いています。';
+  if (n < 30) return '歴史に残る大統領です。手首も歴史に残ります。';
+  return '読まずに署名している疑いで、調査が始まりました。';
+}
+const ACTIONS = '<div class="actions"><button id="again">もう一度飛ぶ</button><button id="share">結果をシェア</button><a href="../../index.html">ゲーム一覧へ</a></div>';
+function open(html, cls, text) {
+  setShake(false); scratchTo(0); clearInk(); $('reject').disabled = true;
+  result.className = cls === 'war' ? 'warBg' : '';
+  result.innerHTML = `<div class="${cls}">${html}</div>`;
+  result.hidden = false; result.scrollTop = 0;
+  $('again').onclick = reset;
+  $('share').onclick = async e => {
+    const url = location.href.split(/[?#]/)[0], b = e.currentTarget;
+    if (navigator.share && matchMedia('(pointer: coarse)').matches) { try { await navigator.share({ text, url }); } catch {} return; }
+    try { await navigator.clipboard.writeText(text + '\n' + url); b.textContent = 'コピーしました'; } catch { prompt('コピーしてください', text + ' ' + url); }
+  };
+  // 連打の勢いで押してしまわないよう、少しだけ待つ
+  const act = result.querySelector('.actions'); act.inert = true; setTimeout(() => { act.inert = false; $('again') && $('again').focus({ preventScroll: true }); }, 700);
+}
+function orderList() {
+  return signed.length ? `<h2>あなたが決めたこと</h2><ul id="orders">${signed.map(o => `<li><span>${o.d.t}</span><canvas aria-hidden="true"></canvas></li>`).join('')}</ul>` : '';
+}
+function drawList() { document.querySelectorAll('#orders canvas').forEach((c, i) => mini(c, signed[i].s)); }
+function land() {
+  const n = signed.length, best = store.get();
+  if (n > best) store.set(n);
+  tone(660, 655, .5, .2); setTimeout(() => tone(520, 515, .7, .2), 350);
+  open(`<h1>着陸までに${n}本の大統領令に署名しました</h1>
+    <p class="lead">${rank(n)}${avoided ? `<br>世界大戦を${avoided}回防ぎました。` : ''}<br>${n > best ? '自己ベスト更新です。' : `自己ベストは${best}本です。`}</p>${ACTIONS}${orderList()}`,
+    'landed', `大統領専用機で${n}本の大統領令に署名しました。${avoided ? `世界大戦を${avoided}回防ぎました。` : ''}\n大統領令に署名するゲーム`);
+  drawList();
+}
+function war() {
+  tone(120, 30, 1.4, .5, 'sawtooth');
+  const n = signed.length;
+  open(`<div class="mast">号外</div><h1>アメリカ、全世界に宣戦布告</h1>
+    <p class="lead">大統領は${n ? `${n}本の大統領令に次々と署名したあと、` : '離陸直後、'}アメリカ以外のすべての国との戦争を始める書類にも署名した。大統領は「読んでいなかった」と話している。今回の記録は無効となる。</p>
+    ${ACTIONS}<h2>署名した書類</h2>
+    <div class="evidence"><div class="title">${doc.t}</div><div class="body">${marked(doc.b)}</div>${doc.f ? `<div class="fine">${marked(doc.f)}</div>` : ''}<canvas aria-hidden="true"></canvas></div>`,
+    'war', `大統領専用機で全世界に宣戦布告してしまいました。読んでいませんでした。\n大統領令に署名するゲーム`);
+  mini(result.querySelector('.evidence canvas'), lastSign);
+}
+function reset() {
+  state = 'memo'; elapsed = 0; signed = []; avoided = 0; decks = {}; untilWar = 3 + (Math.random() * 2 | 0); pid = null;
+  result.hidden = true; $('count').textContent = 0; $('reject').disabled = true; $('say').textContent = '';
+  hud(); fitInk(); show(MEMO);
+}
+addEventListener('resize', fitInk);
+reset();
+</script>
+</body>
+</html>
