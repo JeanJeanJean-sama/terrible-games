@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>音漏れを防ぐゲーム | ひどいゲーム集</title>
+<meta name="description" content="超人気バンドのライブ会場で、布団と砂袋とのど飴を使って、近所への音漏れを防ぐゲーム。">
+<meta property="og:title" content="音漏れを防ぐゲーム">
+<meta property="og:description" content="布団、砂袋、のど飴。あの手この手で、ライブの音漏れから近所を守ってください。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jeanjeanjean-sama.github.io/terrible-games/games/sound-leak/">
+<meta property="og:image" content="https://jeanjeanjean-sama.github.io/terrible-games/games/sound-leak/ogp.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yusei+Magic&display=swap">
+<style>
+/* 夜の住宅街と、スタッフがマジックで書いた貼り紙 */
+:root {
+  --night: #26306e; --deep: #1a2150; --hall: #cfd3ea; --note: #fff;
+  --high: #ff6fae; --low: #45b4ff; --crowd: #ffcf33; --ink: #1c1d2e;
+  --font: "Yusei Magic", "Hiragino Maru Gothic ProN", "Yu Gothic", "Noto Sans CJK JP", sans-serif;
+}
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+html, body { height: 100%; }
+body { font-family: var(--font); color: #fff; background: var(--night); overflow: hidden; }
+button { font: inherit; color: inherit; cursor: pointer; border: 0; touch-action: manipulation; }
+:focus-visible { outline: 4px solid #fff; outline-offset: 2px; }
+
+#game { height: 100dvh; max-width: 620px; margin: auto; display: flex; flex-direction: column; user-select: none; -webkit-user-select: none; }
+#top { flex: none; padding: calc(8px + env(safe-area-inset-top)) 14px 6px; display: flex; align-items: center; gap: 12px; white-space: nowrap; }
+#song { flex: 1; min-width: 0; font-size: 17px; overflow: hidden; text-overflow: ellipsis; }
+#song small { display: block; font-size: 13px; }
+#claims { font-size: 15px; }
+#claims b { font-size: 30px; font-weight: 400; line-height: 1; }
+#claims.bad b { color: var(--crowd); }
+#mute { background: none; font-size: 13px; text-decoration: underline; text-underline-offset: 3px; padding: 6px 0; }
+#bar { height: 5px; background: var(--deep); flex: none; }
+#bar i { display: block; height: 100%; width: 0; background: #fff; }
+#stage { flex: 1; min-height: 0; position: relative; }
+canvas#c { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; display: block; }
+#shout { position: absolute; left: 0; right: 0; text-align: center; font-size: clamp(20px, 6.6vw, 40px); line-height: 1.25; pointer-events: none; -webkit-text-stroke: 10px var(--deep); paint-order: stroke fill; padding: 0 12px; text-wrap: balance; word-break: auto-phrase; }
+
+#kit { flex: none; background: var(--deep); padding: 9px 10px calc(10px + env(safe-area-inset-bottom)); display: grid; gap: 8px; }
+#tools, #tricks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.tool { background: #fff; color: var(--ink); border-radius: 4px; padding: 6px 4px 7px; border: 5px solid #fff; display: grid; justify-items: center; line-height: 1.25; font-size: 18px; }
+.tool canvas { width: 54px; height: 40px; }
+.tool small { font-size: 13px; }
+.tool[data-t="high"][aria-pressed="true"] { border-color: var(--high); background: #ffe3ef; }
+.tool[data-t="low"][aria-pressed="true"] { border-color: var(--low); background: #dcf1ff; }
+.tool[data-t="crowd"][aria-pressed="true"] { border-color: var(--crowd); background: #fff4c9; }
+.tool[aria-pressed="true"] { transform: translateY(-5px); }
+.trick { background: transparent; box-shadow: inset 0 0 0 2px #fff; border-radius: 4px; font-size: 14.5px; line-height: 1.25; padding: 8px 4px; min-height: 44px; }
+.trick:disabled { opacity: .35; text-decoration: line-through; cursor: default; }
+
+.page { position: fixed; inset: 0; z-index: 10; overflow-y: auto; background: var(--night); }
+.page > div { max-width: 540px; margin: auto; padding: 26px 20px 44px; }
+.page h1 { font-weight: 400; font-size: clamp(38px, 11.5vw, 60px); line-height: 1.2; word-break: auto-phrase; text-wrap: balance; }
+.page p { font-size: 17.5px; line-height: 1.8; margin-top: 14px; }
+.page h2 { font-weight: 400; font-size: 19px; margin-top: 28px; }
+.guide { display: grid; gap: 8px; margin-top: 18px; }
+.guide div { background: #fff; color: var(--ink); display: grid; grid-template-columns: 62px 1fr; align-items: center; gap: 12px; padding: 8px 14px; font-size: 18px; line-height: 1.4; transform: rotate(-.6deg); }
+.guide div:nth-child(2) { transform: rotate(.7deg); }
+.guide canvas { width: 62px; height: 46px; }
+.guide b { font-weight: 400; padding: 0 5px; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 24px; }
+.actions button { background: #fff; color: var(--ink); font-size: 20px; padding: 13px 24px; border-radius: 4px; }
+.actions button + button { background: transparent; color: #fff; box-shadow: inset 0 0 0 3px #fff; }
+.actions a { color: inherit; font-size: 17px; padding: 8px 4px; }
+#log { list-style: none; padding: 0; margin-top: 8px; }
+#log li { background: #fff; color: var(--ink); padding: 10px 14px; margin-top: 8px; font-size: 17px; line-height: 1.5; display: flex; gap: 12px; justify-content: space-between; }
+#log b { font-weight: 400; white-space: nowrap; }
+
+@media (max-height: 620px) { .tool { padding: 2px; font-size: 16px; } .tool canvas { width: 40px; height: 28px; } .trick { padding: 4px; min-height: 38px; font-size: 13.5px; } #kit { gap: 6px; padding-top: 6px; } #top { padding-bottom: 3px; } }
+@media (orientation: landscape) and (max-height: 520px) {
+  #game { max-width: 900px; display: grid; grid-template: auto auto 1fr / 1fr 250px; }
+  #top, #bar { grid-column: 1; } #stage { grid-column: 1; } #kit { grid-column: 2; grid-row: 1 / 4; align-content: center; }
+  #tools { grid-template-columns: 1fr; } .trick { font-size: 12px; white-space: nowrap; padding: 4px 0; } .tool { grid-template-columns: 44px auto; column-gap: 8px; justify-items: start; align-items: center; } .tool canvas { grid-row: span 2; }
+}
+</style>
+</head>
+<body>
+<main id="game">
+  <div id="top"><div id="song"><small>まもなく開演</small>深夜のサボテン</div><button id="mute">音を消す</button><div id="claims">苦情 <b>0</b>/10</div></div>
+  <div id="bar"><i></i></div>
+  <div id="stage"><canvas id="c" aria-label="ライブ会場と近所の家"></canvas><div id="shout" role="status"></div></div>
+  <div id="kit">
+    <div id="tools">
+      <button class="tool" data-t="high" aria-pressed="true"><canvas></canvas>布団<small>♪ 高音</small></button>
+      <button class="tool" data-t="low" aria-pressed="false"><canvas></canvas>砂袋<small>ズン 重低音</small></button>
+      <button class="tool" data-t="crowd" aria-pressed="false"><canvas></canvas>のど飴<small>ラララ 大合唱</small></button>
+    </div>
+    <div id="tricks">
+      <button class="trick" data-k="lip">口パクを<br>お願いする</button>
+      <button class="trick" data-k="invite">近所を全員<br>招待する</button>
+      <button class="trick" data-k="work">道路工事で<br>ごまかす</button>
+    </div>
+  </div>
+</main>
+<section class="page" id="page"></section>
+
+<script>
+'use strict';
+/* ========== セットリスト ==========
+   sec: 長さ / gap: 音漏れが起きる間隔（秒） / mix: 起きる音の種類（同じものを並べると増える） */
+const SET = [
+  { name: '1曲目「サボテンの花」', sec: 15, gap: 1.75, mix: ['high'], say: '1曲目はバラード' },
+  { name: '2曲目「床が抜ける」', sec: 16, gap: 1.3, mix: ['high', 'low', 'low'], say: '重低音に注意' },
+  { name: 'MC「みんな、声出せるー？」', sec: 6, gap: 1.3, mix: ['crowd'], say: 'みんな、声出せるー？' },
+  { name: '3曲目「全員で歌う歌」', sec: 18, gap: 1.02, mix: ['crowd', 'crowd', 'high', 'low'], say: '客が全員歌いだした' },
+  { name: '終演', sec: 4, gap: 99, mix: ['high'], say: 'ありがとうございましたー！', quiet: 1 },
+  { name: 'アンコール「もう一回だけ」', sec: 17, gap: .74, mix: ['high', 'low', 'crowd'], say: 'アンコール！' }
+];
+const TOTAL = SET.reduce((s, x) => s + x.sec, 0);
+const LIMIT = 10;       // この件数で中止
+const HOLD = 3.2;       // ふさいだ場所がもつ秒数
+const FLY = 2.7;        // 音が家に届くまでの秒数
+const TYPES = {
+  high: { c: '#ff6fae', g: '♪', tool: '布団', name: '高音' },
+  low: { c: '#45b4ff', g: 'ズン', tool: '砂袋', name: '重低音' },
+  crowd: { c: '#ffcf33', g: 'ラララ', tool: 'のど飴', name: '大合唱' }
+};
+const PEOPLE = [
+  { n: '赤ちゃんの家', s: 'やっと寝たのに', roof: '#e0715a' }, { n: '受験生の家', s: '入試、明日です', roof: '#5a8f7b' },
+  { n: '夜勤明けの家', s: '今から寝るのに', roof: '#8a6bb8' }, { n: '犬の家', s: 'ワンワンワン', roof: '#c98a3c' },
+  { n: '町内会長の家', s: '回覧板に書きます', roof: '#4f7fc0' }
+];
+const FAN = { n: 'ファンの家', s: 'この曲、最高！', roof: '#f3f3f3', fan: 1 };
+
+const $ = id => document.getElementById(id);
+const cv = $('c'), g = cv.getContext('2d'), page = $('page');
+const FONT = '"Yusei Magic","Hiragino Maru Gothic ProN","Yu Gothic","Noto Sans CJK JP",sans-serif';
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const pick = a => a[Math.random() * a.length | 0];
+const store = { get() { try { const v = localStorage.getItem('sound-leak-best'); return v === null ? null : +v; } catch { return null; } }, set(v) { try { localStorage.setItem('sound-leak-best', v); } catch {} } };
+
+let W = 360, H = 480, hall, holes = [], houses = [], notes = [], pops = [];
+let state = 'title', tool = 'high', now = 0, last = 0, songI = 0, songT = 0, spawnT = 0, claims = 0, stopped = 0, caught = 0, fanHits = 0, fx = {}, used = {}, shoutT = 0;
+
+/* ---------- 配置 ---------- */
+function layout() {
+  const r = Math.min(devicePixelRatio || 1, 2); W = cv.clientWidth; H = cv.clientHeight;
+  cv.width = W * r; cv.height = H * r; g.setTransform(r, 0, 0, r, 0, 0);
+  const hh = Math.min(92, H * .2), top = H * .09;
+  hall = { x: W * .05, y: top, w: W * .9, h: H - top - hh - Math.min(100, H * .2) };
+  const cw = hall.w / 3, ch = hall.h / 3, hw = Math.min(cw * .74, 118), hy = ch * .72;
+  for (let i = 0; i < 9; i++) {
+    const o = holes[i] || (holes[i] = { type: null, plug: null });
+    Object.assign(o, { x: hall.x + cw * (i % 3 + .5), y: hall.y + ch * ((i / 3 | 0) + .52), w: hw, h: hy, row: i / 3 | 0 });
+  }
+  $('shout').style.top = hall.y + hall.h + 8 + 'px';
+  houses.forEach((h, i) => Object.assign(h, { x: W * (i + .5) / 5, y: H - 8, w: W / 5 * .92, h: hh }));
+}
+
+/* ---------- 絵 ---------- */
+function rr(c, x, y, w, h, r) { c.beginPath(); c.roundRect(x, y, w, h, r); }
+/* 道具の絵。中心(x,y)・大きさ(w,h)。ボタンと会場で同じ絵を使う */
+function drawTool(c, t, x, y, w, h) {
+  c.save(); c.translate(x, y); c.lineWidth = 2; c.strokeStyle = '#1c1d2e'; c.lineJoin = 'round';
+  if (t === 'high') {
+    rr(c, -w / 2, -h / 2, w, h, 6); c.fillStyle = '#ff9cc4'; c.fill(); c.stroke(); c.save(); c.clip();
+    c.fillStyle = '#fff'; for (let i = 0; i < 9; i++) { const px = -w / 2 + w * ((i % 3) + .5) / 3, py = -h / 2 + h * ((i / 3 | 0) + .55) / 3, r = Math.min(w, h) * .055; for (let k = 0; k < 5; k++) { c.beginPath(); c.arc(px + Math.cos(k * 1.257) * r * 1.3, py + Math.sin(k * 1.257) * r * 1.3, r, 0, 7); c.fill(); } }
+    c.fillStyle = '#fff'; c.fillRect(-w / 2, -h / 2, w, h * .17); c.restore(); c.beginPath(); c.moveTo(-w / 2, -h / 2 + h * .17); c.lineTo(w / 2, -h / 2 + h * .17); c.stroke();
+  } else if (t === 'low') {
+    const bw = w / 2, bh = h / 3; c.fillStyle = '#d9c08c';
+    for (let r = 0; r < 3; r++) for (let k = 0; k < (r % 2 ? 3 : 2); k++) { const n = r % 2 ? 3 : 2, ww = r % 2 && k !== 1 ? bw / 2 : bw, xx = r % 2 ? [-w / 2, -bw / 2, bw / 2][k] : -w / 2 + k * bw; rr(c, xx + .5, -h / 2 + r * bh + .5, ww - 1, bh - 1, Math.min(7, bh * .4)); c.fill(); c.stroke(); }
+  } else {
+    c.beginPath(); c.moveTo(-w * .34, -h / 2); for (let i = 0; i <= 6; i++) c.lineTo(-w * .34 + w * .68 * i / 6, -h / 2 + (i % 2 ? h * .07 : 0)); c.lineTo(w * .4, h / 2); c.lineTo(-w * .4, h / 2); c.closePath(); c.fillStyle = '#ffd84a'; c.fill(); c.stroke();
+    c.beginPath(); c.ellipse(0, h * .24, w * .17, h * .13, -.3, 0, 7); c.fillStyle = '#e8862c'; c.fill(); c.stroke();
+    c.fillStyle = '#1c1d2e'; c.font = `${Math.min(w * .19, h * .27)}px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('のど飴', 0, -h * .14);
+  }
+  c.restore();
+}
+function icon(el, t) { const r = 2, w = el.clientWidth || 54, h = el.clientHeight || 40; el.width = w * r; el.height = h * r; const c = el.getContext('2d'); c.scale(r, r); drawTool(c, t, w / 2, h / 2, w * .86, h * .88); }
+function label(s, x, y, size, fill, line, stroke = '#1a2150') { g.font = `${size}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; if (line) { g.lineWidth = line; g.lineJoin = 'round'; g.strokeStyle = stroke; g.strokeText(s, x, y); } g.fillStyle = fill; g.fillText(s, x, y); }
+function drawHole(o, i) {
+  const { x, y, w, h } = o, t = o.type && TYPES[o.type], sh = t && !fx.lip ? Math.sin(now * 46 + i) * 2.2 : 0;
+  g.save(); g.translate(x + sh, y);
+  const round = o.row === 0, door = o.row === 2;
+  const path = () => { if (round) { g.beginPath(); g.ellipse(0, 0, w * .43, h * .48, 0, 0, 7); } else rr(g, -w / 2, -h / 2, w, h, door ? [6, 6, 0, 0] : 3); };
+  if (t) { g.save(); g.globalAlpha = .45; g.fillStyle = t.c; for (let k = 0; k < 10; k++) { const a = k * .628 + now * .8, R = Math.max(w, h) * (.72 + .1 * Math.sin(now * 14 + k)); g.beginPath(); g.moveTo(0, 0); g.lineTo(Math.cos(a) * R, Math.sin(a) * R); g.lineTo(Math.cos(a + .26) * R, Math.sin(a + .26) * R); g.fill(); } g.restore(); }
+  path(); g.fillStyle = t ? t.c : '#6d75a8'; g.fill(); g.lineWidth = 4; g.strokeStyle = '#1c1d2e'; g.stroke();
+  if (t) label(t.g, 0, 1, Math.min(h * .62, w * (round ? .72 : .86) / t.g.length), '#1c1d2e', 2.5, '#1c1d2e');
+  else if (!o.plug) { g.strokeStyle = '#1c1d2e'; g.lineWidth = 2.5; g.beginPath(); if (round) for (let k = -1; k < 2; k++) { g.moveTo(-w * .33, k * h * .2); g.lineTo(w * .33, k * h * .2); } else { g.moveTo(0, -h / 2); g.lineTo(0, h / 2); if (!door) { g.moveTo(-w / 2, 0); g.lineTo(w / 2, 0); } } g.stroke(); if (door) { g.fillStyle = '#1c1d2e'; g.beginPath(); g.arc(-6, 3, 2.5, 0, 7); g.arc(6, 3, 2.5, 0, 7); g.fill(); } }
+  if (o.plug) { const a = Math.min(1, (now - o.at) / .1), k = 1.5 - .5 * a, end = o.until - now; if (end < .6) g.translate(Math.sin(now * 40) * 2, 0); g.scale(k, k); drawTool(g, o.plug, 0, 0, w * 1.08, h * 1.08); }
+  if (now < o.no) label('×', 0, 0, h, '#fff', 7);
+  g.restore();
+}
+function drawHouse(h) {
+  const { x, y, w, h: hh } = h, away = fx.invite > now, angry = now - h.hit < 1.1, bw = w * .88, bh = hh * .56, jx = angry && !h.fan ? Math.sin(now * 50) * 2 : 0;
+  g.save(); g.translate(x + jx, y); g.lineWidth = 3; g.strokeStyle = '#1c1d2e'; g.lineJoin = 'round';
+  g.fillStyle = '#f2ead8'; g.fillRect(-bw / 2, -bh, bw, bh); g.strokeRect(-bw / 2, -bh, bw, bh);
+  g.beginPath(); g.moveTo(-w / 2, -bh); g.lineTo(0, -hh * .86); g.lineTo(w / 2, -bh); g.closePath(); g.fillStyle = h.roof; g.fill(); g.stroke();
+  g.fillStyle = away ? '#1c1d2e' : angry ? '#ffe45c' : h.fan ? '#ffb7d6' : '#39406f'; g.fillRect(-bw * .3, -bh * .84, bw * .6, bh * .38); g.strokeRect(-bw * .3, -bh * .84, bw * .6, bh * .38);
+  if (h.fan && !away) { g.strokeStyle = '#ff2f86'; g.lineWidth = 4; g.lineCap = 'round'; const a = Math.sin(now * 6) * .5; [-1, 1].forEach(s => { g.beginPath(); g.moveTo(s * bw * .14, -bh * .5); g.lineTo(s * bw * .14 + Math.sin(a) * 10, -bh * .5 - 11); g.stroke(); }); }
+  const nm = h.n.replace('の家', ''); label(away ? '留守' : nm, 0, -bh * .22, Math.min(bh * .36, bw * .94 / nm.length), '#1c1d2e', 1, '#1c1d2e');
+  g.restore();
+}
+function draw() {
+  g.fillStyle = '#26306e'; g.fillRect(0, 0, W, H);
+  g.fillStyle = '#fff'; for (let i = 1; i < 26; i++) g.fillRect((i * 137.5) % W, (i * 61.8) % (H * .8), 2, 2);
+  // 会場
+  g.lineWidth = 5; g.strokeStyle = '#1c1d2e'; g.fillStyle = '#8f98c8'; g.lineJoin = 'round';
+  const b = state === 'play' && !SET[songI].quiet ? Math.abs(Math.sin(now * 6.9)) * 3 : 0;
+  g.beginPath(); g.moveTo(hall.x - 8, hall.y + 4); g.quadraticCurveTo(W / 2, hall.y - H * .125 - b, hall.x + hall.w + 8, hall.y + 4); g.closePath(); g.fill(); g.stroke();
+  g.fillStyle = '#cfd3ea'; g.fillRect(hall.x, hall.y, hall.w, hall.h); g.strokeRect(hall.x, hall.y, hall.w, hall.h);
+  g.fillStyle = '#1a2150'; g.fillRect(0, H - 8, W, 8);
+  holes.forEach(drawHole); houses.forEach(drawHouse);
+  if (fx.work > now) { const x = W / 2 + Math.sin(now * 60) * 3, y = H - houses[0].h - 34; g.save(); g.translate(x, y); g.fillStyle = '#ffcf33'; g.lineWidth = 4; g.strokeStyle = '#1c1d2e'; g.fillRect(-W * .36, -20, W * .72, 40); g.strokeRect(-W * .36, -20, W * .72, 40); label('工事中 ガガガガガガ', 0, 1, Math.min(27, W * .065), '#1c1d2e'); g.restore(); }
+  notes.forEach(n => { const t = TYPES[n.type]; g.save(); g.translate(n.x, n.y); g.rotate(Math.sin(now * 7 + n.ph) * .22); label(t.g, 0, 0, n.type === 'high' ? 38 : n.type === 'low' ? 25 : 21, t.c, 7); g.restore(); });
+  pops.forEach(p => { const a = (now - p.at) / p.len; g.globalAlpha = Math.max(0, 1 - a * a * a); label(p.s, Math.max(p.s.length * p.z * .5 + 4, Math.min(W - p.s.length * p.z * .5 - 4, p.x)), p.y - a * 22, p.z, p.c, 7); g.globalAlpha = 1; });
+}
+const pop = (s, x, y, c = '#fff', z = 18, len = 1) => pops.push({ s, x, y, c, z, len, at: now });
+
+/* ---------- 音 ----------
+   会場の曲を鳴らし続け、すき間が開いた分だけ聞こえるようにする */
+let ac, bus = {}, step = 0, nextT = 0, muted = false, noise;
+const hz = n => 220 * 2 ** (n / 12);
+const ROOT = [0, 8, 3, 10];                                  // 伴奏の動き
+const TUNE = [12, 0, 15, 19, 0, 17, 15, 0, 20, 0, 19, 15, 0, 12, 15, 0, 19, 0, 22, 19, 15, 0, 17, 0, 14, 17, 0, 22, 0, 17, 14, 10];
+function initAudio() {
+  try {
+    if (!ac) {
+      ac = new (window.AudioContext || window.webkitAudioContext)();
+      ['high', 'low', 'crowd', 'fx'].forEach(k => { bus[k] = ac.createGain(); bus[k].gain.value = 0; bus[k].connect(ac.destination); });
+      noise = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    }
+    ac.resume(); nextT = ac.currentTime + .1; bus.fx.gain.value = muted ? 0 : 1;
+  } catch { ac = null; }
+}
+function osc(k, f, t, len, vol, type, f2) { const o = ac.createOscillator(), a = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + len); a.gain.setValueAtTime(vol, t); a.gain.exponentialRampToValueAtTime(.001, t + len); o.connect(a).connect(bus[k]); o.start(t); o.stop(t + len); }
+function hiss(k, t, len, vol, freq) { const s = ac.createBufferSource(), f = ac.createBiquadFilter(), a = ac.createGain(); s.buffer = noise; f.type = 'bandpass'; f.frequency.value = freq; a.gain.setValueAtTime(vol, t); a.gain.exponentialRampToValueAtTime(.001, t + len); s.connect(f).connect(a).connect(bus[k]); s.start(t, Math.random() * .5); s.stop(t + len); }
+const sfx = (f, f2, len, vol, type = 'square') => { if (ac) osc('fx', f, ac.currentTime, len, vol, type, f2); };
+function music() {
+  if (!ac || state !== 'play') return;
+  if (nextT < ac.currentTime) nextT = ac.currentTime + .03;
+  while (nextT < ac.currentTime + .15) {
+    const s = step++ % 32, r = ROOT[s >> 3], m = TUNE[s], t = nextT;
+    if (m) { osc('high', hz(m), t, .28, .16, 'sawtooth'); osc('crowd', hz(m), t, .3, .12, 'triangle'); osc('crowd', hz(m) * 1.012, t, .3, .12, 'triangle'); osc('crowd', hz(m - 12) * .99, t, .3, .12, 'triangle'); }
+    if (s % 4 === 0) osc('low', 130, t, .22, .8, 'sine', 40);
+    osc('low', hz(r - 24), t, .2, .28, 'square'); if (s % 4 === 2) hiss('high', t, .06, .3, 7000); hiss('crowd', t, .2, .16, 900);
+    nextT += .225;
+  }
+  const n = { high: 0, low: 0, crowd: 0 }; holes.forEach(o => { if (o.type) n[o.type]++; });
+  const off = muted || SET[songI].quiet || fx.lip > now;
+  for (const k in n) bus[k].gain.setTargetAtTime(off ? 0 : n[k] ? .35 + Math.min(3, n[k]) * .2 : .012, ac.currentTime, .05);
+}
+function hush() { if (ac) ['high', 'low', 'crowd'].forEach(k => bus[k].gain.setTargetAtTime(0, ac.currentTime, .05)); }
+
+/* ---------- 進行 ---------- */
+function shout(s, len = 1.5) { $('shout').textContent = s; shoutT = now + len; }
+function start() {
+  initAudio(); page.hidden = true; now = 0; last = performance.now(); state = 'play';
+  songI = 0; songT = 0; spawnT = 1; claims = stopped = caught = fanHits = 0; notes = []; pops = []; fx = {}; used = {}; step = 0;
+  holes = []; houses = shuffle([...shuffle(PEOPLE).slice(0, 4), FAN]).map(p => ({ ...p, hit: -9, n2: 0 })); layout();
+  document.querySelectorAll('.trick').forEach(b => b.disabled = false); choose('high'); hud(); shout(SET[0].say); requestAnimationFrame(tick);
+}
+function hud() {
+  const c = $('claims'); c.firstElementChild.textContent = claims; c.classList.toggle('bad', claims >= 7);
+  $('song').innerHTML = `<small>深夜のサボテン LIVE</small>${SET[songI].name}`;
+}
+function spawn() {
+  const free = holes.filter(o => !o.type && !o.plug); if (!free.length) return;
+  const o = pick(free); o.type = pick(SET[songI].mix); o.next = now + .95;
+}
+function emit(o) {
+  const h = pick(houses); notes.push({ type: o.type, x: o.x, y: o.y, x0: o.x, y0: o.y, h, t: 0, ph: Math.random() * 6 }); o.next = now + 1.25;
+}
+function complain(h, s, x, y) { claims++; pop(s, x, y, '#fff', 17, 1.6); sfx(210, 130, .22, .16); hud(); if (claims >= LIMIT) end(true); }
+function arrive(n) {
+  const h = n.h; if (fx.invite > now || fx.work > now) return;
+  h.hit = now; h.n2++;
+  if (h.fan) { fanHits++; pop(h.s, h.x, h.y - h.h - 8, '#ff9cc4', 17, 1.3); sfx(780, 1180, .12, .08, 'triangle'); } else complain(h, h.s, h.x, h.y - h.h - 8 - (h.n2 % 3) * 17);
+}
+function tick(ts) {
+  if (state !== 'play') return;
+  const dt = Math.min(.1, (ts - last) / 1000); last = ts; now += dt; songT += dt;
+  const S = SET[songI];
+  if (songT >= S.sec) {
+    if (++songI >= SET.length) { songI = SET.length - 1; return end(false); }
+    songT = 0; spawnT = .7; if (SET[songI].quiet) holes.forEach(o => o.type = null);
+    shout(SET[songI].say, SET[songI].quiet ? 2.6 : 1.5); hud();
+  }
+  spawnT -= dt; if (spawnT <= 0 && !(fx.lip > now)) { spawn(); spawnT = SET[songI].gap * (.8 + Math.random() * .4); }
+  holes.forEach(o => { if (o.type && now >= o.next) emit(o); if (o.plug && now >= o.until) o.plug = null; });
+  notes = notes.filter(n => {
+    n.t += dt / FLY; const e = n.t * n.t * .55 + n.t * .45;
+    n.x = n.x0 + (n.h.x - n.x0) * e + Math.sin(n.t * 9 + n.ph) * 13 * (1 - n.t); n.y = n.y0 + (n.h.y - n.h.h * .55 - n.y0) * e;
+    if (n.t < 1) return true; if (state === 'play') arrive(n); return false;
+  });
+  if (state !== 'play') return;
+  pops = pops.filter(p => now - p.at < p.len);
+  if (shoutT && now > shoutT) { $('shout').textContent = ''; shoutT = 0; }
+  $('bar').firstElementChild.style.width = (SET.slice(0, songI).reduce((s, x) => s + x.sec, 0) + songT) / TOTAL * 100 + '%';
+  music(); draw(); requestAnimationFrame(tick);
+}
+function choose(t) { tool = t; document.querySelectorAll('.tool').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === t)); }
+function plug(o) {
+  if (state !== 'play' || !o.type) return;
+  if (o.type !== tool) { o.no = now + .35; pop(`${TYPES[o.type].name}に${TYPES[tool].tool}は効かない`, o.x, o.y - o.h * .6, '#fff', 16, 1); sfx(160, 110, .12, .14); return; }
+  stopped++; o.type = null; o.plug = tool; o.at = now; o.until = now + HOLD;
+  tool === 'low' ? sfx(120, 50, .16, .5, 'sine') : tool === 'high' ? sfx(420, 200, .1, .2, 'sine') : sfx(900, 1300, .08, .12, 'triangle');
+}
+cv.addEventListener('pointerdown', e => {
+  if (state !== 'play' || e.button) return; e.preventDefault();
+  const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+  if (y > hall.y + hall.h - 6) {   // 会場の外に出た音は、つかまえられる
+    let best = null, bd = 46; notes.forEach(n => { const d = Math.hypot(n.x - x, n.y - y); if (n.y > hall.y + hall.h - 14 && d < bd) { bd = d; best = n; } });
+    if (best) { notes.splice(notes.indexOf(best), 1); caught++; pop('つかまえた', best.x, best.y, TYPES[best.type].c, 17, .6); sfx(1100, 600, .07, .12, 'triangle'); }
+    return;
+  }
+  const o = holes.find(o => Math.abs(o.x - x) < hall.w / 6 && Math.abs(o.y - y) < hall.h / 6); if (o) plug(o);
+});
+document.querySelectorAll('.tool').forEach(b => { b.addEventListener('pointerdown', () => choose(b.dataset.t)); b.addEventListener('click', () => choose(b.dataset.t)); });
+/* 奥の手。それぞれ1回だけ */
+const TRICKS = {
+  lip() { fx.lip = now + 3.5; holes.forEach(o => o.type = null); spawnT = 3.5; shout('ボーカルが口パクになった'); },
+  invite() { fx.invite = now + 7; notes = []; shout('近所の人が全員、会場に来た'); },
+  work() { fx.work = now + 6; notes = []; $('shout').textContent = ''; pop('工事がうるさい', W / 2, H - houses[0].h - 72, '#fff', 19, 2); if (ac) for (let i = 0; i < 60; i++) hiss('fx', ac.currentTime + i * .1, .07, .35, 500); claims++; used.workClaim = 1; hud(); if (claims >= LIMIT) end(true); }
+};
+document.querySelectorAll('.trick').forEach(b => b.onclick = () => { if (state !== 'play' || b.disabled) return; b.disabled = true; b.blur(); used[b.dataset.k] = 1; TRICKS[b.dataset.k](); });
+/* キーボード：1 2 3 で道具、会場の9か所は QWE / ASD / ZXC */
+addEventListener('keydown', e => {
+  if (state !== 'play' || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return; const k = e.key.toLowerCase();
+  if ('123'.includes(k)) choose(['high', 'low', 'crowd'][k - 1]); const i = 'qweasdzxc'.indexOf(k); if (i >= 0) plug(holes[i]);
+});
+$('mute').onclick = e => { muted = !muted; e.currentTarget.textContent = muted ? '音を出す' : '音を消す'; if (ac) bus.fx.gain.value = muted ? 0 : 1; };
+
+/* ---------- 画面 ---------- */
+function end(cancel) {
+  state = 'end'; hush(); $('shout').textContent = ''; if (ac) setTimeout(hush, 200); draw();
+  if (cancel) sfx(260, 60, 1, .3, 'sawtooth'); else { sfx(520, 525, .5, .15, 'triangle'); }
+  setTimeout(() => result(cancel), cancel ? 900 : 600);
+}
+function result(cancel) {
+  const best = store.get(), rec = !cancel && (best === null || claims < best); if (rec) store.set(claims);
+  const head = cancel ? 'ライブは中止になりました' : claims === 0 ? '近所の誰も、ライブに気づいていない' : `苦情${claims}件で終演しました`;
+  const word = cancel ? `${SET[songI].name}の途中で、苦情が${LIMIT}件に達しました。ボーカルは最後の一言を、とても小さな声で言いました。` : claims === 0 ? '完璧な防音です。会場の外で開演を待っていた人も、終わったことに気づいていません。' : claims < 4 ? '優秀なスタッフです。翌朝、菓子折りを持って回りました。' : claims < 7 ? 'なんとか終わりました。来年の会場は未定です。' : 'ぎりぎりでした。来年は無人島でやるそうです。';
+  const list = houses.filter(h => h.n2 && !h.fan).sort((a, b) => b.n2 - a.n2);
+  page.innerHTML = `<div><h1>${head}</h1><p>${word}</p><p>ふさいだ音は${stopped}か所、空中でつかまえた音は${caught}個。${fanHits ? `ファンの家には${fanHits}回届き、とても喜ばれました。` : ''}${cancel ? '' : `<br>${rec ? '自己ベストです。' : `自己ベストは苦情${best}件です。`}`}</p>
+    <div class="actions"><button id="again">もう一回</button><button id="share">結果をシェア</button><a href="../../index.html">ゲーム一覧へ</a></div>
+    ${list.length || used.workClaim ? `<h2>届いた苦情</h2><ul id="log">${list.map(h => `<li><span>${h.n}「${h.s}」</span><b>${h.n2}件</b></li>`).join('')}${used.workClaim ? '<li><span>道路の向かい「夜に工事するな」</span><b>1件</b></li>' : ''}</ul>` : ''}</div>`;
+  page.hidden = false; page.scrollTop = 0; $('again').onclick = start; $('again').focus({ preventScroll: true });
+  const text = (cancel ? `ライブの音漏れを防ぎきれず、苦情${LIMIT}件で中止になりました。` : claims ? `ライブの音漏れを${stopped}か所ふさぎ、苦情${claims}件で終演しました。` : 'ライブの音漏れを完全に防ぎました。苦情0件です。') + '\n音漏れを防ぐゲーム';
+  $('share').onclick = async e => {
+    const url = location.href.split(/[?#]/)[0], b = e.currentTarget;
+    if (navigator.share && matchMedia('(pointer: coarse)').matches) { try { await navigator.share({ text, url }); } catch {} return; }
+    try { await navigator.clipboard.writeText(text + '\n' + url); b.textContent = 'コピーしました'; } catch { prompt('コピーしてください', text + ' ' + url); }
+  };
+}
+function icons() { document.querySelectorAll('[data-t] canvas, canvas[data-i]').forEach(c => icon(c, c.dataset.i || c.parentNode.dataset.t)); }
+page.innerHTML = `<div><h1>音漏れを<wbr>防ぐゲーム</h1><p>超人気バンド「深夜のサボテン」のライブ会場は、住宅街のど真ん中にある。音に合った道具を選んで、すき間をふさごう。苦情が${LIMIT}件になるとライブは中止。</p>
+  <div class="guide"><div><canvas data-i="high"></canvas><span><b style="background:var(--high)">♪</b> 高音には、布団</span></div><div><canvas data-i="low"></canvas><span><b style="background:var(--low)">ズン</b> 重低音には、砂袋</span></div><div><canvas data-i="crowd"></canvas><span><b style="background:var(--crowd)">ラララ</b> 客の大合唱には、のど飴</span></div></div>
+  <p>外に漏れた音も、家に届く前に押せばつかまえられる。危なくなったら、1回ずつ使える奥の手を。ファンの家にだけは、音が届いても怒られない。</p>
+  <div class="actions"><button id="go">開演する</button></div></div>`;
+$('go').onclick = start;
+houses = [...PEOPLE.slice(0, 4), FAN].map(p => ({ ...p, hit: -9, n2: 0 }));
+addEventListener('resize', () => { layout(); draw(); });
+layout(); draw(); icons();
+if (document.fonts) document.fonts.load('20px "Yusei Magic"', 'のど飴ラズン').then(() => { icons(); if (state !== 'play') draw(); });
+</script>
+</body>
+</html>
