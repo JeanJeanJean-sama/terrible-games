@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>神経衰弱の終盤だけやるゲーム | ひどいゲーム集</title>
+<meta name="description" content="神経衰弱の、だいたい揃ってラストスパートで一気にめくっていく時間だけを味わえます。">
+<meta property="og:title" content="神経衰弱の終盤だけやるゲーム">
+<meta property="og:description" content="残り数組。場所は全部わかっている。あとは一気にめくるだけ。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jeanjeanjean-sama.github.io/terrible-games/games/last-spurt/">
+<meta property="og:image" content="https://jeanjeanjean-sama.github.io/terrible-games/games/last-spurt/ogp.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kaisei+Tokumin:wght@500;800&display=swap">
+<style>
+/* お正月、親戚の家の畳の上 */
+:root {
+  --tatami: #cdc88f;
+  --weave: rgba(94, 92, 40, .16);
+  --heri: #1d4a3a;
+  --heri-gold: #b99a4b;
+  --back: #bf2438;
+  --face: #fff;
+  --ink: #1d1b16;
+  --font: "Kaisei Tokumin", "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif CJK JP", serif;
+}
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+html, body { height: 100%; }
+body { font-family: var(--font); font-weight: 500; color: var(--ink); background: var(--heri); overflow: hidden; }
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+:focus-visible { outline: 4px solid #1558c0; outline-offset: 3px; }
+
+#game { height: 100dvh; display: flex; flex-direction: column; user-select: none; -webkit-user-select: none; background: repeating-linear-gradient(0deg, transparent 0 3px, var(--weave) 3px 4px), var(--tatami); }
+.edge { flex: none; background: var(--heri); color: #fff; }
+.edge > div { max-width: 640px; margin: auto; padding: 0 16px; display: flex; align-items: center; gap: 14px; height: 76px; }
+#top { border-bottom: 4px solid var(--heri-gold); padding-top: env(safe-area-inset-top); }
+#bottom { border-top: 4px solid var(--heri-gold); padding-bottom: env(safe-area-inset-bottom); }
+.who { flex: 1; min-width: 0; }
+.who strong { font-weight: 800; font-size: 18px; }
+#line, #streak { font-size: 16px; line-height: 1.4; display: block; min-height: 1.4em; }
+.score { font-weight: 800; font-size: 15px; white-space: nowrap; }
+.score b { font-size: 34px; line-height: 1; font-variant-numeric: tabular-nums; }
+.pile { width: 34px; height: 48px; position: relative; flex: none; }
+.pile i { position: absolute; inset: 0; background: var(--back); border: 2px solid #fff; border-radius: 4px; }
+.pile.bump { animation: bump .16s; }
+@keyframes bump { 50% { transform: scale(1.25); } }
+
+#field { flex: 1; min-height: 0; position: relative; width: 100%; max-width: 640px; margin: auto; perspective: 900px; }
+#field.hit { animation: hit .13s; }
+@keyframes hit { 30% { transform: translate(var(--p), calc(var(--p) * -1)); } 70% { transform: translate(calc(var(--p) * -1), var(--p)); } }
+.card { position: absolute; padding: 0; width: var(--w); height: var(--h); left: 0; top: 0; transform: translate(var(--x), var(--y)) rotate(var(--r)); touch-action: manipulation; border-radius: 7px; -webkit-tap-highlight-color: transparent; }
+.card > span { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform .13s ease-out; }
+.card.up > span { transform: rotateY(180deg) scale(1.06); }
+.card i, .card b { position: absolute; inset: 0; border-radius: 7px; backface-visibility: hidden; -webkit-backface-visibility: hidden; background: var(--face); box-shadow: 0 2px 0 rgba(60, 55, 20, .45); }
+.card i { border: calc(var(--w) * .07) solid #fff; background: repeating-linear-gradient(45deg, transparent 0 5px, rgba(255,255,255,.3) 5px 6.5px), repeating-linear-gradient(-45deg, transparent 0 5px, rgba(255,255,255,.3) 5px 6.5px), var(--back); }
+.card b { transform: rotateY(180deg); display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 800; font-size: calc(var(--w) * .66); line-height: .95; font-variant-numeric: lining-nums; }
+.card b small { font-family: "Segoe UI Symbol", "Hiragino Sans", "Noto Sans Symbols 2", "DejaVu Sans", sans-serif; font-weight: 400; font-size: .56em; line-height: 1; }
+.card.red b { color: #c4172c; }
+.card.got { pointer-events: none; z-index: 8; transition: transform .26s cubic-bezier(.5,0,.8,.6) .13s, opacity .05s linear .36s; transform: translate(var(--tx), var(--ty)) rotate(200deg) scale(.5); opacity: 0; }
+.card.last { transition-delay: .55s, .8s; }
+.card.last > span { transform: rotateY(180deg) scale(1.3); }
+.card.miss b { background: #ffd9d9; }
+
+/* 最後の1組の集中線 */
+#burst { position: absolute; inset: 0; opacity: 0; pointer-events: none; z-index: 5; background: repeating-conic-gradient(from 0deg at 50% 50%, var(--ink) 0 1.1deg, transparent 1.6deg 5deg, var(--ink) 5.4deg 5.9deg, transparent 6.4deg 11deg); -webkit-mask: radial-gradient(closest-side, transparent 62%, #000 100%); mask: radial-gradient(closest-side, transparent 62%, #000 100%); }
+#burst.on { animation: burst .75s steps(5); }
+@keyframes burst { 0%, 80% { opacity: 1; } 40% { transform: rotate(3deg); } 100% { opacity: 0; } }
+
+#peek { flex: none; height: 62px; display: flex; align-items: center; justify-content: center; gap: 16px; padding: 0 16px 8px; }
+#peek[data-off] { visibility: hidden; }
+#bar { flex: 0 1 150px; height: 10px; border: 2px solid var(--ink); background: #fff; }
+#bar i { display: block; height: 100%; background: var(--ink); transform-origin: left; }
+.btn { background: var(--back); color: #fff; font-weight: 800; font-size: 18px; border-radius: 6px; padding: 12px 24px; white-space: nowrap; }
+.btn.plain { background: #fff; color: var(--ink); }
+.btn:active { transform: translateY(2px); }
+#mute { font-size: 13px; text-decoration: underline; text-underline-offset: 3px; padding: 8px 0; color: #fff; }
+
+.sheet { position: absolute; inset: 0; z-index: 12; overflow-y: auto; display: flex; padding: 24px; }
+.sheet > div { margin: auto; max-width: 480px; width: 100%; }
+.sheet h1 { font-weight: 800; font-size: clamp(36px, 11vw, 56px); line-height: 1.22; letter-spacing: -.02em; word-break: auto-phrase; text-wrap: balance; }
+.sheet p { font-size: 17.5px; line-height: 1.8; margin-top: 16px; }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 26px; }
+.actions a { color: inherit; font-weight: 800; padding: 8px 0; }
+#flash { position: absolute; inset: 0; z-index: 11; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; font-weight: 800; font-size: clamp(50px, 16vw, 92px); line-height: 1.1; text-align: center; }
+#flash small { font-size: 24px; }
+
+@media (max-height: 600px) {
+  .edge > div { height: 58px; }
+  .pile { height: 40px; width: 28px; }
+  .score b { font-size: 26px; }
+  #peek { height: 50px; padding-bottom: 4px; }
+  .btn { padding: 8px 20px; }
+  #line, #streak { font-size: 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #field.hit, .pile.bump { animation: none; }
+  #burst.on { animation: none; }
+  .card > span, .card.got { transition-duration: .01s; }
+}
+</style>
+</head>
+<body>
+<main id="game">
+  <div id="top" class="edge"><div>
+    <div class="pile" id="foePile"></div>
+    <div class="who"><strong id="foe">親戚一同</strong><span id="line" role="status"></span></div>
+    <div class="score"><b id="foeScore">0</b> 組</div>
+  </div></div>
+  <div id="field">
+    <div id="burst"></div>
+    <div id="flash" hidden></div>
+    <section class="sheet" id="sheet"></section>
+  </div>
+  <div id="peek" data-off><div id="bar"><i></i></div><button class="btn" id="ready">もう覚えた</button></div>
+  <div id="bottom" class="edge"><div>
+    <div class="pile" id="myPile"></div>
+    <div class="who"><strong>あなた</strong><span id="streak"></span></div>
+    <button id="mute">音を消す</button>
+    <div class="score"><b id="myScore">0</b> 組</div>
+  </div></div>
+</main>
+
+<script>
+'use strict';
+/* ========== 対戦相手（ここを変えれば人数や難しさが変わります） ==========
+   pairs: 残っている組数（最大10） / peek: 覚える時間（秒） */
+const FOES = [
+  { name: 'いとこのケンジ', pairs: 3, peek: 4, hi: 'もう俺の勝ちっしょ', wait: 'スマホ見てていい？', lose: 'え、待って待って', win: 'はい、ごちそうさまでーす' },
+  { name: 'お父さん', pairs: 4, peek: 6.5, hi: 'ここからが本当の勝負だぞ', wait: 'お茶、いれてこようか', lose: 'わざとだ。わざと負けた', win: '父さん、昔は強かったんだ' },
+  { name: 'おばさん', pairs: 5, peek: 9, hi: 'あらやだ、もう終わりそう', wait: 'みかん食べる？', lose: 'あらやだ、あらやだ', win: 'ごめんねえ、見えちゃった' },
+  { name: '塾の先生をしている親戚', pairs: 6, peek: 12, hi: '記憶とは、復習です', wait: '時間配分も実力のうちです', lose: 'そこは、教えていない', win: '復習不足ですね' },
+  { name: 'おばあちゃん', pairs: 7, peek: 15, hi: 'わたしゃ、全部覚えとるよ', wait: 'ゆっくりでええよ', lose: 'お年玉、増やしとくね', win: '全部覚えとる言うたじゃろ' }
+];
+const RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+const NUDGE = 5;   // この秒数めくらないと相手が話しかけてくる
+
+const $ = id => document.getElementById(id);
+const field = $('field'), sheet = $('sheet');
+let cards = [], state = 'title', round, open1, streak, time, my, foe, peekLeft, idle, last, token = 0, keyed = false;
+
+const store = { get() { try { return +localStorage.getItem('last-spurt-best') || 0; } catch { return 0; } }, set(v) { try { localStorage.setItem('last-spurt-best', v); } catch {} } };
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+/* 途中でやり直したら、前の演出の続きは捨てる */
+const later = (ms, fn) => { const t = token; setTimeout(() => t === token && fn(), ms); };
+
+/* ---------- 音 ---------- */
+let ac, noise, muted = false;
+function initAudio() {
+  if (ac) { ac.resume(); return; }
+  try {
+    ac = new (window.AudioContext || window.webkitAudioContext)();
+    noise = ac.createBuffer(1, ac.sampleRate * .1, ac.sampleRate);
+    const d = noise.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length) ** 4;
+  } catch { ac = null; }
+}
+function slap(vol, freq) {
+  if (!ac || muted) return;
+  const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+  s.buffer = noise; f.type = 'lowpass'; f.frequency.value = freq; g.gain.value = vol;
+  s.connect(f).connect(g).connect(ac.destination); s.start();
+}
+function pluck(freq, len = .35, vol = .22, type = 'triangle') {
+  if (!ac || muted) return;
+  const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime;
+  o.type = type; o.frequency.value = freq;
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + len);
+  o.connect(g).connect(ac.destination); o.start(); o.stop(t + len);
+}
+/* 取るたびに音が上がっていく（都節音階で正月らしく） */
+const SCALE = [0, 1, 5, 7, 8];
+const note = n => 294 * 2 ** ((SCALE[n % 5] + 12 * Math.floor(n / 5)) / 12);
+
+/* ---------- 場 ---------- */
+function pile(el, n) {
+  if (el.childElementCount !== n) el.innerHTML = Array.from({ length: n }, (_, i) => `<i style="transform:translateY(${-i * .9}px) rotate(${(i * 37 % 13) - 6}deg)"></i>`).join('');
+}
+function hud() {
+  $('myScore').textContent = my; $('foeScore').textContent = foe;
+  pile($('myPile'), my); pile($('foePile'), foe);
+}
+function layout() {
+  const W = field.clientWidth, H = field.clientHeight, cols = W > H * 2 ? 7 : W > H * 1.05 ? 5 : 4, rows = Math.ceil(20 / cols);
+  const cw = (W - 12) / cols, ch = (H - 12) / rows, w = Math.min(cw * .76, ch * .8 / 1.4), h = w * 1.4;
+  field.style.setProperty('--w', w + 'px'); field.style.setProperty('--h', h + 'px');
+  cards.forEach(c => {
+    c.x = 6 + (c.slot % cols) * cw + (cw - w) / 2 + c.jx * (cw - w) * .3;
+    c.y = 6 + Math.floor(c.slot / cols) * ch + (ch - h) / 2 + c.jy * (ch - h) * .3;
+    c.el.style.setProperty('--x', c.x + 'px'); c.el.style.setProperty('--y', c.y + 'px');
+  });
+}
+function deal(n) {
+  cards.forEach(c => c.el.remove());
+  const slots = shuffle([...Array(20).keys()]), rnd = () => Math.random() * 2 - 1;
+  const faces = shuffle(RANKS).slice(0, n).flatMap(r => { const red = Math.random() < .5; return (red ? '♥♦' : '♠♣').split('').map(s => ({ r, s, red })); });
+  cards = faces.map((f, i) => {
+    const el = document.createElement('button');
+    el.className = 'card' + (f.red ? ' red' : '');
+    el.innerHTML = `<span><i></i><b>${f.r}<small>${f.s}\uFE0E</small></b></span>`;
+    el.style.setProperty('--r', rnd() * 9 + 'deg');
+    const c = { ...f, el, slot: slots[i], jx: rnd(), jy: rnd(), gone: false };
+    el.addEventListener('pointerdown', e => { if (e.button) return; e.preventDefault(); keyed = false; tap(c); });
+    el.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && !e.repeat) { e.preventDefault(); keyed = true; tap(c); } });
+    return c;
+  });
+  cards.sort((a, b) => a.slot - b.slot).forEach((c, i) => { c.no = i + 1; field.append(c.el); face(c, false); });
+  layout();
+}
+function face(c, up) { c.el.classList.toggle('up', up); c.el.setAttribute('aria-label', up ? `${c.r}${c.s}` : `伏せたカード${c.no}`); }
+function fly(c, pileEl, isLast) {
+  const p = pileEl.getBoundingClientRect(), f = field.getBoundingClientRect();
+  c.el.style.setProperty('--tx', p.left - f.left + p.width / 2 - c.el.offsetWidth / 2 + 'px');
+  c.el.style.setProperty('--ty', p.top - f.top + p.height / 2 - c.el.offsetHeight / 2 + 'px');
+  c.el.classList.add('got'); if (isLast) c.el.classList.add('last');
+  c.el.tabIndex = -1;
+}
+function restart(el, cls) { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
+const remain = () => cards.filter(c => !c.gone);
+
+/* ---------- 進行 ---------- */
+function start() { initAudio(); token++; round = 0; streak = 0; time = 0; sheet.hidden = true; begin(); }
+function begin() {
+  const f = FOES[round];
+  // 残りを全部取れば、ちょうど逆転できる点差
+  my = 14 - f.pairs; foe = 12; open1 = null;
+  $('flash').hidden = true; $('foe').textContent = f.name; $('line').textContent = f.hi; $('streak').textContent = '場所を覚えよう';
+  deal(f.pairs); hud(); state = 'wait';
+  later(350, () => {
+    cards.forEach(c => face(c, true)); slap(.5, 2500);
+    peekLeft = f.peek; delete $('peek').dataset.off; state = 'peek'; last = performance.now(); requestAnimationFrame(tick);
+  });
+}
+function go() {
+  if (state !== 'peek') return;
+  $('peek').dataset.off = ''; cards.forEach(c => face(c, false)); slap(.5, 1500);
+  $('streak').textContent = '一気にめくれ'; $('line').textContent = '';
+  state = 'play'; idle = 0;
+}
+function tick(now) {
+  if (state !== 'peek' && state !== 'play') return;
+  const dt = Math.min(.25, (now - last) / 1000); last = now;
+  if (state === 'peek') {
+    peekLeft -= dt; $('bar').firstElementChild.style.transform = `scaleX(${Math.max(0, peekLeft / FOES[round].peek)})`;
+    if (peekLeft <= 0) go();
+  } else {
+    time += dt; idle += dt;
+    if (idle > NUDGE) { $('line').textContent = FOES[round].wait; idle = -1e9; }
+  }
+  requestAnimationFrame(tick);
+}
+function tap(c) {
+  if (state !== 'play' || c.gone || c === open1) return;
+  idle = 0; $('line').textContent = '';
+  face(c, true); slap(.7, 2200);
+  if (!open1) { open1 = c; return; }
+  const a = open1; open1 = null;
+  if (a.r !== c.r) return miss(a, c);
+  a.gone = c.gone = true;
+  const left = remain().length, isLast = !left;
+  pluck(note(FOES[round].pairs - left / 2 - 1)); slap(1, 700);
+  streak++; my++;
+  $('streak').textContent = isLast ? '逆転' : `${streak}組連続`;
+  field.style.setProperty('--p', Math.min(7, 2 + (FOES[round].pairs - left / 2)) + 'px'); restart(field, 'hit');
+  fly(a, $('myPile'), isLast); fly(c, $('myPile'), isLast);
+  later(isLast ? 800 : 380, () => { hud(); restart($('myPile'), 'bump'); });
+  if (isLast) return clear();
+  if (keyed) { const r = remain(); (r.find(x => x.no > c.no) || r[0]).el.focus(); }
+}
+function clear() {
+  state = 'wait'; restart($('burst'), 'on');
+  [0, 90, 180].forEach((d, i) => later(d, () => pluck(note(FOES[round].pairs + i), .7, .2)));
+  $('line').textContent = FOES[round].lose;
+  later(850, () => { $('flash').innerHTML = `逆転勝ち<small>${my}対${foe}</small>`; $('flash').hidden = false; });
+  later(2100, () => { if (++round < FOES.length) begin(); else finish(); });
+}
+function miss(a, b) {
+  state = 'wait'; [a, b].forEach(c => c.el.classList.add('miss'));
+  pluck(98, .5, .3, 'square'); $('streak').textContent = 'あっ';
+  later(950, () => {
+    [a, b].forEach(c => { c.el.classList.remove('miss'); face(c, false); });
+    $('line').textContent = '…';
+    // 相手が残りを全部、気持ちよく取っていく
+    const pairs = Object.values(Object.groupBy ? Object.groupBy(remain(), c => c.r) : remain().reduce((o, c) => ((o[c.r] ||= []).push(c), o), {}));
+    const n = pairs.length;
+    pairs.forEach((p, i) => later(600 + i * 260, () => {
+      p.forEach(c => { c.gone = true; face(c, true); fly(c, $('foePile')); });
+      slap(.9, 900); pluck(note(i) / 2, .3); foe++; later(300, hud);
+    }));
+    later(600 + n * 260 + 700, () => { $('line').textContent = FOES[round].win; over(n); });
+  });
+}
+
+/* ---------- 画面 ---------- */
+const MORE = label => `<div class="actions"><button class="btn" id="again">${label}</button><button class="btn plain" id="share">結果をシェア</button><a href="../../index.html">ゲーム一覧へ</a></div>`;
+function result(html, text) {
+  state = 'end'; $('flash').hidden = true; $('streak').textContent = '';
+  sheet.innerHTML = `<div>${html}</div>`; sheet.hidden = false; sheet.scrollTop = 0;
+  $('again').onclick = start; $('again').focus({ preventScroll: true });
+  $('share').onclick = async e => {
+    const url = location.href.split(/[?#]/)[0], b = e.currentTarget;
+    if (navigator.share && matchMedia('(pointer: coarse)').matches) { try { await navigator.share({ text, url }); } catch {} return; }
+    try { await navigator.clipboard.writeText(text + '\n' + url); b.textContent = 'コピーしました'; } catch { prompt('コピーしてください', text + ' ' + url); }
+  };
+}
+function over(n) {
+  const f = FOES[round];
+  result(`<h1>${f.name}が残り${n}組を全部取りました</h1><p>あなたは${streak ? `ここまで${streak}組連続で取っていました。` : '最初の1組で間違えました。'}${round ? `${round}人には勝っています。` : ''}</p>${MORE('もう一回')}`,
+    `神経衰弱の終盤で${streak}組連続で取ったあと、${f.name}に残り${n}組を全部取られました。\n神経衰弱の終盤だけやるゲーム`);
+}
+function finish() {
+  const t = time.toFixed(1), best = store.get(), rec = !best || +t < best;
+  if (rec) store.set(t);
+  const per = time / streak;
+  const word = per < .8 ? '親戚一同、静まり返っています。' : per < 1.3 ? '親戚一同がざわついています。' : 'お年玉が少し増えそうです。';
+  result(`<h1>${streak}組すべて取って5人に逆転勝ち</h1><p>めくっていた時間は${t}秒。${rec ? '自己ベストです。' : `自己ベストは${best}秒です。`}<br>${word}</p>${MORE('もう一回')}`,
+    `神経衰弱の終盤で${streak}組を一度も間違えずに取り、親戚5人に逆転勝ちしました（${t}秒）。\n神経衰弱の終盤だけやるゲーム`);
+}
+function title() {
+  my = 0; foe = 0; hud();
+  $('line').textContent = '早くめくりなよ';
+  sheet.innerHTML = `<div><h1>神経衰弱の終盤だけやるゲーム</h1><p>残りは数組。カードの場所はもう全部わかっている。親戚5人を相手に、残りを一気に取って逆転しよう。一度でも間違えると、残りは全部相手に取られる。</p><div class="actions"><button class="btn" id="startBtn">終盤から始める</button></div></div>`;
+  $('startBtn').onclick = start;
+}
+$('ready').onclick = go;
+$('mute').onclick = e => { muted = !muted; e.currentTarget.textContent = muted ? '音を出す' : '音を消す'; };
+addEventListener('resize', layout);
+title();
+</script>
+</body>
+</html>
