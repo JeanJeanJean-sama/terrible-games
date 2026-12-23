@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>こう言っちゃなんだけど… | ひどいゲーム集</title>
+<meta name="description" content="友達の「こう言っちゃなんだけど…」の続きを予想して、悪口なら聞かずにぶん殴り、ほめ言葉なら聞くゲーム。">
+<meta property="og:title" content="こう言っちゃなんだけど…">
+<meta property="og:description" content="続きが悪口なら、聞かずにぶん殴る。ほめ言葉なら、聞く。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jeanjeanjean-sama.github.io/terrible-games/games/frenemy/">
+<meta property="og:image" content="https://jeanjeanjean-sama.github.io/terrible-games/games/frenemy/ogp.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Antique&display=swap">
+<style>
+/* 漫画のコマ。墨一色と、殴る赤だけ */
+:root {
+  --ink: #000; --paper: #fff; --red: #e4002b;
+  --talk: "Zen Antique", "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif CJK JP", serif;
+  --shout: "Dela Gothic One", "Hiragino Sans", "Yu Gothic", "Noto Sans CJK JP", sans-serif;
+}
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+html, body { height: 100%; }
+body { font-family: var(--talk); color: var(--ink); background: var(--paper); overflow: hidden; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 4px solid var(--red); outline-offset: 3px; }
+
+#game { height: 100dvh; max-width: 620px; margin: auto; display: flex; flex-direction: column; gap: 10px; padding: calc(10px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom)); user-select: none; -webkit-user-select: none; }
+#top { display: flex; align-items: center; gap: 12px; flex: none; }
+#marks { display: flex; gap: 4px; flex: 1; list-style: none; padding: 0; }
+#marks li { flex: 1; max-width: 34px; height: 24px; border: 2px solid var(--ink); display: grid; place-items: center; font-family: var(--shout); font-size: 13px; line-height: 1; }
+#marks .ok { background: var(--ink); color: var(--paper); }
+#marks .ng { background: var(--red); border-color: var(--red); color: var(--paper); }
+#mute { border: 0; background: none; font-size: 14px; text-decoration: underline; text-underline-offset: 3px; padding: 6px 0; }
+
+#panel { flex: 1; min-height: 0; border: 5px solid var(--ink); position: relative; overflow: hidden; background: radial-gradient(circle, #000 0 1.1px, transparent 1.4px) 0 0 / 7px 7px; }
+#panel::before { content: ''; position: absolute; inset: 0; background: linear-gradient(160deg, #fff 45%, rgba(255,255,255,.2)); }
+#panel.hot { background: repeating-conic-gradient(from 0deg at 40% 58%, #000 0 1.2deg, #fff 1.6deg 5deg, #000 5.3deg 5.7deg, #fff 6deg 9deg); }
+#panel.hot::before { background: radial-gradient(circle at 40% 58%, #fff 38%, transparent 70%); }
+#panel.jolt { animation: jolt .3s; }
+@keyframes jolt { 0% { transform: translate(10px,-8px) } 25% { transform: translate(-12px,8px) } 50% { transform: translate(8px,6px) } 75% { transform: translate(-5px,-4px) } }
+
+#friend { position: absolute; left: 0; bottom: -4px; height: min(76%, 540px); aspect-ratio: 300 / 380; max-width: 94%; }
+#friend svg { width: 100%; height: 100%; display: block; overflow: visible; }
+#friend.in { animation: in .3s ease-out; }
+@keyframes in { from { transform: translateX(-90%); } }
+#friend.out { transform: translateX(-120%); transition: transform .25s ease-in; }
+#friend.talk svg { animation: talk .24s ease-in-out infinite alternate; }
+@keyframes talk { to { transform: translateY(4px); } }
+#friend.hit { animation: away .75s cubic-bezier(.2,.6,.5,1) .1s forwards; }
+@keyframes away { 12% { transform: translate(-6%, 0) rotate(-12deg) scaleX(.8); } 100% { transform: translate(35%, -125%) rotate(-780deg) scale(.04); } }
+#glove { position: absolute; width: 170px; right: -190px; bottom: 28%; z-index: 4; }
+#glove.go { animation: punch .42s cubic-bezier(.2,.9,.3,1); }
+@keyframes punch { 28%, 45% { right: 42%; } 100% { right: -190px; } }
+
+.bubble { position: absolute; z-index: 3; right: 14px; top: 14px; background: #fff; border: 3.5px solid var(--ink); border-radius: 48% / 42%; writing-mode: vertical-rl; font-size: var(--fs); line-height: 1.5; letter-spacing: .04em; --fs: clamp(17px, min(6vw, 3.1vh), 27px); width: calc(var(--fs) * 9.6); height: calc(var(--fs) * 11.8); padding: calc(var(--fs) * 1.3) calc(var(--fs) * .95) calc(var(--fs) * .9); }
+.bubble::after { content: ''; position: absolute; left: 6%; bottom: 9%; width: 26px; height: 30px; background: #fff; border: solid var(--ink); border-width: 0 0 3.5px 3.5px; transform: skewY(-38deg) rotate(8deg); clip-path: polygon(0 0, 100% 100%, 0 100%); }
+.bubble.short { width: calc(var(--fs) * 6.4); }
+.bubble.far { --fs: 18px; width: calc(var(--fs) * 9.6); border-style: dashed; }
+.bubble.far::after { display: none; }
+#sfx { position: absolute; z-index: 5; left: 6%; top: 8%; font-family: var(--shout); color: var(--red); font-size: clamp(64px, 20vw, 120px); line-height: .95; writing-mode: vertical-rl; transform: rotate(-9deg); -webkit-text-stroke: 10px #fff; paint-order: stroke fill; }
+#caption { position: absolute; z-index: 6; left: 0; right: 0; bottom: 0; background: var(--ink); color: #fff; padding: 12px 16px; }
+#caption strong { font-family: var(--shout); font-weight: 400; font-size: clamp(20px, 6vw, 28px); line-height: 1.25; display: block; }
+#caption span { font-size: 16.5px; line-height: 1.5; }
+#caption.bad { background: var(--red); }
+.black { background: currentColor; }
+
+#acts { display: flex; gap: 10px; flex: none; }
+#acts button { font-family: var(--shout); border: 4px solid var(--ink); background: #fff; font-size: 24px; height: 78px; flex: 1; touch-action: manipulation; }
+#acts #hit { flex: 1.7; background: var(--red); border-color: var(--red); color: #fff; font-size: 30px; }
+#acts button:active:not(:disabled) { transform: scale(.96); }
+#acts button:disabled { opacity: .22; cursor: default; }
+
+.page { position: fixed; inset: 0; z-index: 10; background: #fff; overflow-y: auto; }
+.page > div { max-width: 560px; margin: auto; padding: 26px 20px 40px; }
+.page h1 { font-family: var(--shout); font-weight: 400; font-size: clamp(36px, 11vw, 58px); line-height: 1.2; word-break: auto-phrase; text-wrap: balance; }
+.page p { font-size: 17.5px; line-height: 1.75; margin-top: 14px; }
+.page h2 { font-family: var(--shout); font-weight: 400; font-size: 19px; margin-top: 30px; }
+.faces { display: flex; gap: 10px; margin-top: 18px; }
+.faces figure { flex: 1; border: 4px solid var(--ink); overflow: hidden; }
+.faces svg { display: block; width: 100%; aspect-ratio: 1.12; }
+.faces figcaption { background: var(--ink); color: #fff; font-size: 14.5px; line-height: 1.5; padding: 8px 6px 8px 9px; letter-spacing: -.02em; }
+.faces figure:first-child { border-color: var(--red); }
+.faces figure:first-child figcaption { background: var(--red); }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 22px; }
+.actions button { font-family: var(--shout); font-size: 19px; border: 4px solid var(--red); background: var(--red); color: #fff; padding: 13px 22px; }
+.actions button + button { background: #fff; color: var(--ink); border-color: var(--ink); }
+.actions a { color: inherit; font-size: 17px; padding: 8px 4px; }
+#log { list-style: none; padding: 0; border-top: 4px solid var(--ink); margin-top: 8px; }
+#log li { border-bottom: 2px solid var(--ink); padding: 12px 0; font-size: 17px; line-height: 1.6; }
+#log b { font-weight: 400; font-size: 15px; display: block; }
+#log .ng b { color: var(--red); }
+#log button { border: 0; padding: 0 4px; background: var(--ink); color: transparent; text-align: left; }
+#log button.shown { background: #ffd9df; color: var(--ink); }
+
+@media (min-aspect-ratio: 3/2) and (max-height: 600px) { #friend { left: 22%; height: 96%; } .bubble { right: 6%; } }
+@media (max-height: 600px) {
+  #acts button { height: 56px; }
+  .bubble { --fs: clamp(12px, 2.9vh, 17px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #friend.in, #friend.talk svg, #panel.jolt { animation: none; }
+  #friend.hit { animation-duration: .01s; } #glove.go { animation: none; }
+}
+</style>
+</head>
+<body>
+<main id="game">
+  <div id="top"><ul id="marks" aria-hidden="true"></ul><button id="mute">音を消す</button></div>
+  <div id="panel">
+    <div id="friend"></div>
+    <div id="glove" aria-hidden="true"><svg viewBox="0 0 170 120"><path d="M92 60l12-22 10 44 10-44 10 44 10-44 10 44 16-22" fill="none" stroke="#000" stroke-width="6" stroke-linejoin="round"/><path d="M84 26h16v68H84z" fill="#fff" stroke="#000" stroke-width="5"/><path d="M84 98H46C16 98 6 80 6 58S20 14 50 14h34z" fill="#e4002b" stroke="#000" stroke-width="5"/><path d="M80 50H48c-14 0-16 18-2 20h26" fill="#e4002b" stroke="#000" stroke-width="5" stroke-linecap="round"/><path d="M20 44c3-9 9-15 18-17" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/></svg></div>
+    <div class="bubble" id="bubble" hidden></div>
+    <div id="sfx" hidden aria-hidden="true"></div>
+    <div id="caption" role="status" hidden></div>
+  </div>
+  <div id="acts"><button id="listen" disabled>聞く</button><button id="hit" disabled>ぶん殴る</button></div>
+</main>
+<section class="page" id="page" hidden></section>
+
+<script>
+'use strict';
+/* ========== セリフ（ここに足せば増えます） ==========
+   o: 話しかけ / a: どちらにも転ぶ部分 / good: ほめ言葉 / bad: 悪口
+   HARD は「ほめたと見せかけて…」の後半用 */
+const LINES = [
+  { o: 'その服、買ったの？', a: 'その服、安物に', good: '全然見えないね', bad: 'しか見えないね' },
+  { o: '髪、切ったんだ', a: '前の髪型より10歳', good: '若く見えるね', bad: '老けて見えるね' },
+  { o: '仕事、忙しそうだね', a: 'あなたが上司だったら、毎日', good: '楽しいと思う', bad: '休むと思う' },
+  { o: '転職したんだって？', a: 'その会社、聞いたこと', good: 'あるよ、すごいよね', bad: 'ないけど、大丈夫？' },
+  { o: '恋人できたんだって？', a: '相手の人、見る目が', good: 'あるよね', bad: 'ないよね' },
+  { o: '旅行の写真、見たよ', a: '写真のほうが、実物より', good: 'ずっと地味だよね', bad: 'ずっと良いよね' },
+  { o: 'この前の手料理だけど', a: 'あれをお店で出したら', good: '行列ができるよ', bad: '営業停止になるよ' },
+  { o: '今日の幹事、おつかれ', a: '幹事があなたって聞いて', good: '絶対来ようと思った', bad: '来るのやめようと思った' },
+  { o: '学生のころさ', a: 'あのころから、みんなに', good: '好かれてたよね', bad: '避けられてたよね' },
+  { o: '二次会の歌、聴いたよ', a: 'あの歌、途中で思わず', good: '泣いちゃった', bad: '帰っちゃった' },
+  { o: '車、買ったんだ', a: 'あの車、あなたには', good: 'ぴったりだよね', bad: 'もったいないよね' },
+  { o: 'このあいだ家に行ったとき', a: 'あの部屋、もう二度と', good: '帰りたくなかった', bad: '行きたくないな' },
+  { o: 'さっきのスピーチだけど', a: '途中で二回も', good: '泣いちゃったよ', bad: '寝ちゃったよ' },
+  { o: '年賀状、届いたよ', a: 'あの字、てっきり', good: '印刷かと思った', bad: '犬が書いたのかと' },
+  { o: 'お土産、ありがとう', a: 'もらったものの中で一番', good: 'うれしかった', bad: 'いらなかった' },
+  { o: '絵を描いてるんだって？', a: 'あの絵、百万円', good: '出しても欲しいな', bad: 'もらってもいらないな' }
+];
+const HARD = [
+  { o: '相変わらずだね', a: 'そういうところ、好きだよ。', good: 'ずっとそのままでいて', bad: 'こうはなるまいと思えて' },
+  { o: '毎日楽しそうだね', a: 'うらやましいよ。', good: 'みんなに好かれてて', bad: '悩みとかなさそうで' },
+  { o: '新しいこと始めたんだ', a: '尊敬するよ。', good: '見習いたいくらい', bad: '恥ずかしくないんだね' },
+  { o: 'SNS、毎日見てるよ', a: 'いつも笑顔になれるよ。', good: '文章が面白くて', bad: 'イタすぎて' },
+  { o: '久しぶりに会ったけど', a: 'あなたといると安心する。', good: '昔に戻れた気がして', bad: '下には下がいるなって' }
+];
+/* 髪型 hair:0ボブ 1短髪 2ロング 3おだんご 4つんつん 5七三 / fill: 髪の塗り */
+const FRIENDS = [
+  { n: 'ミキ', hair: 0, fill: '#000' }, { n: 'タツヤ', hair: 4, fill: '#fff' },
+  { n: 'サエコ', hair: 2, fill: '#000', glasses: 1 }, { n: 'コウジ', hair: 5, fill: '#000', glasses: 1 },
+  { n: 'ユウカ', hair: 3, fill: 'url(#tone)' }, { n: 'ダイスケ', hair: 1, fill: '#000', beard: 1 },
+  { n: 'アヤ', hair: 2, fill: '#fff' }, { n: 'ケンタロウ', hair: 1, fill: 'url(#tone)' },
+  { n: 'マリコ', hair: 0, fill: '#fff', glasses: 1 }, { n: 'シンジ', hair: 4, fill: '#000' }
+];
+/* ========== 難しさ ========== */
+const ROUNDS = 10;
+const pauseOf = r => 1500 - r * 70;    // 「…」の間（ミリ秒）
+const speedOf = r => 190 - r * 8;      // 続きが1文字出る間隔（ミリ秒）
+/* 表情の手がかり。後半は1か所だけ、しかも一瞬で消える */
+const tellOf = r => r < 3 ? { keys: 3, ms: Infinity } : r < 7 ? { keys: 2, ms: Infinity } : { keys: 1, ms: 750 };
+
+const $ = id => document.getElementById(id);
+const panel = $('panel'), friendEl = $('friend'), bubble = $('bubble'), page = $('page');
+const LEAD = 'こう言っちゃなんだけど…';
+let plan = [], round = 0, state = 'title', cur, log = [], t = 0, last = 0, shown = 0, committed = false, token = 0;
+const later = (ms, fn) => { const k = token; setTimeout(() => k === token && fn(), ms); };
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const store = { get() { try { return +localStorage.getItem('frenemy-best') || 0; } catch { return 0; } }, set(v) { try { localStorage.setItem('frenemy-best', v); } catch {} } };
+
+/* ---------- 顔 ---------- */
+const S = 'stroke="#000" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"';
+const BACK = [
+  f => `<path d="M58 190Q46 62 150 62T242 190L250 282Q216 296 200 270H100Q84 296 50 282Z" fill="${f}" ${S}/>`,
+  () => '',
+  f => `<path d="M58 190Q46 62 150 62T242 190Q246 300 270 366H30Q54 300 58 190Z" fill="${f}" ${S}/>`,
+  f => `<circle cx="150" cy="52" r="34" fill="${f}" ${S}/><path d="M66 200Q56 68 150 68T234 200Z" fill="${f}" ${S}/>`,
+  () => '', () => ''
+];
+const FRONT = [
+  f => `<path d="M68 196Q62 78 150 76T232 196Q226 154 208 142Q186 164 158 144Q124 168 98 142Q76 158 68 196Z" fill="${f}" ${S}/>`,
+  f => `<path d="M66 184Q50 66 150 64T234 184L222 182Q224 140 202 126Q150 142 106 122Q80 138 80 182Z" fill="${f}" ${S}/>`,
+  f => `<path d="M66 216Q58 74 150 74T234 216Q228 136 150 100Q76 136 66 216Z" fill="${f}" ${S}/>`,
+  f => `<path d="M68 184Q62 76 150 76T232 184Q216 124 128 108Q90 130 68 184Z" fill="${f}" ${S}/>`,
+  f => `<path d="M66 186L50 128 72 132 62 84 100 96 108 48 144 76 178 42 192 82 234 66 226 110 254 118 234 186 222 182 214 132 190 150 172 122 148 150 124 122 104 150 86 134 80 182Z" fill="${f}" ${S}/>`,
+  f => `<path d="M66 184Q54 66 154 64T234 184L222 180Q226 134 192 108Q140 150 78 142L80 182Z" fill="${f}" ${S}/>`
+];
+const NEUTRAL = { lid: 0, px: 0, py: 0, mouth: 'smile', brow: 'flat', blush: 0 };
+function mouth(m) {
+  return {
+    smile: `<path d="M132 244Q150 256 168 244" fill="none" ${S}/>`,
+    flat: `<path d="M134 248H166" fill="none" ${S}/>`,
+    smirk: `<path d="M126 252Q156 256 182 230M178 224Q186 228 187 236" fill="none" ${S} />`,
+    shy: `<path d="M136 248Q143 241 150 248T164 248" fill="none" ${S}/>`,
+    laugh: `<path d="M122 236H178Q174 272 150 272T122 236Z" fill="#000" ${S}/><path d="M128 239H172V246H129Z" fill="#fff"/>`,
+    evil: `<path d="M116 236Q150 250 190 226Q184 268 154 268T116 236Z" fill="#fff" ${S}/><path d="M121 250Q152 262 186 242M138 243V264M156 244V267M172 238V260" fill="none" stroke="#000" stroke-width="2.500"/>`,
+    ouch: `<ellipse cx="150" cy="252" rx="17" ry="20" fill="#000"/>`
+  }[m];
+}
+function eye(x, e, side) {
+  const y = 194;
+  if (e.happy) return `<path d="M${x - 17} ${y + 4}Q${x} ${y - 18} ${x + 17} ${y + 4}" fill="none" ${S}/>`;
+  if (e.dead) return `<path d="M${x - 13} ${y - 12}L${x + 13} ${y + 12}M${x + 13} ${y - 12}L${x - 13} ${y + 12}" fill="none" ${S}/>`;
+  const top = y - 17 + e.lid * 17, id = 'e' + side + (e.lid ? 'h' : 'o');
+  return `<clipPath id="${id}"><rect x="${x - 24}" y="${top}" width="48" height="44"/></clipPath>
+    <g clip-path="url(#${id})"><ellipse cx="${x}" cy="${y}" rx="17" ry="17" fill="#fff" stroke="#000" stroke-width="2.500"/><circle cx="${x + e.px}" cy="${y + e.py}" r="9.500"/><circle cx="${x + e.px - 3}" cy="${y + e.py - 3}" r="3" fill="#fff"/></g>
+    <path d="${e.lid ? `M${x - 20} ${top}H${x + 20}` : `M${x - 19} ${y - 7}Q${x} ${y - 27} ${x + 19} ${y - 7}`}" fill="none" ${S} style="stroke-width:5.500"/>`;
+}
+function brows(b) {
+  const p = { flat: 'M100 160Q116 152 132 158M168 158Q184 152 200 160', sly: 'M100 164Q116 158 134 166M166 152Q184 136 204 150', shy: 'M100 164Q116 154 132 152M168 152Q184 154 200 164', evil: 'M98 150L134 166M166 166L202 150' }[b];
+  return `<path d="${p}" fill="none" ${S} style="stroke-width:5"/>`;
+}
+function face(f, e, box = '0 0 300 380') {
+  const male = [1, 4, 5].includes(f.hair);
+  return `<svg viewBox="${box}" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><defs><pattern id="tone" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#fff"/><circle cx="3" cy="3" r="1.700"/></pattern></defs>
+    ${BACK[f.hair](f.fill)}
+    <path d="M124 262V306Q52 314 22 384H278Q248 314 176 306V262Z" fill="#fff" ${S}/>
+    ${male ? `<path d="M120 304L150 340 180 304Q250 318 276 384H24Q50 318 120 304Z" fill="${f.glasses ? '#000' : 'url(#tone)'}" ${S}/>` : `<path d="M100 312Q150 362 200 312Q252 326 278 384H22Q48 326 100 312Z" fill="${f.fill === '#000' ? '#fff' : '#000'}" ${S}/>`}
+    ${male ? `<ellipse cx="70" cy="202" rx="11" ry="18" fill="#fff" ${S}/><ellipse cx="230" cy="202" rx="11" ry="18" fill="#fff" ${S}/>` : ''}
+    <path d="M72 180Q72 92 150 92T228 180Q230 246 188 276Q150 300 112 276Q70 246 72 180Z" fill="#fff" ${S}/>
+    ${e.blush ? '<path d="M84 230l8-14M95 232l8-14M106 232l8-14M186 232l8-14M197 232l8-14M208 230l8-14" stroke="#e4002b" stroke-width="4.500" stroke-linecap="round"/>' : ''}
+    ${f.beard ? '<path d="M134 268Q150 262 166 268L160 282H140Z"/>' : ''}
+    ${eye(116, e, 'l')}${eye(184, e, 'r')}${brows(e.brow)}
+    <path d="M149 212L144 224H152" fill="none" ${S} style="stroke-width:3"/>
+    ${f.glasses ? `<g fill="none" ${S}><rect x="88" y="172" width="54" height="42" rx="12"/><rect x="158" y="172" width="54" height="42" rx="12"/><path d="M142 188Q150 183 158 188"/></g>` : ''}
+    ${mouth(e.mouth)}${FRONT[f.hair](f.fill)}</svg>`;
+}
+const setFace = e => { friendEl.innerHTML = face(cur.f, { ...NEUTRAL, ...e }); };
+/* 手がかり：悪口＝半目・片側だけ上がる口・片眉　ほめ＝目をそらす・もじもじした口・赤面 */
+const TELLS = {
+  bad: [{ lid: .8, py: 3 }, { mouth: 'smirk' }, { brow: 'sly' }],
+  good: [{ px: -7, py: 6 }, { mouth: 'shy', brow: 'shy' }, { blush: 1 }]
+};
+
+/* ---------- 音 ---------- */
+let ac, muted = false;
+function initAudio() { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } catch { ac = null; } }
+function tone(a, b, len, vol, type = 'square', delay = 0) {
+  if (!ac || muted) return;
+  const o = ac.createOscillator(), g = ac.createGain(), s = ac.currentTime + delay;
+  o.type = type; o.frequency.setValueAtTime(a, s); o.frequency.exponentialRampToValueAtTime(b, s + len);
+  g.gain.setValueAtTime(vol, s); g.gain.exponentialRampToValueAtTime(.001, s + len);
+  o.connect(g).connect(ac.destination); o.start(s); o.stop(s + len);
+}
+function thud() {
+  if (!ac || muted) return;
+  const n = ac.createBuffer(1, ac.sampleRate * .2, ac.sampleRate), d = n.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length) ** 3;
+  const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = n; g.gain.value = .6; s.connect(g).connect(ac.destination); s.start();
+  tone(160, 40, .3, .6, 'sine'); tone(500, 1900, .7, .07, 'sine', .15);
+}
+
+/* ---------- 進行 ---------- */
+function start() {
+  initAudio(); token++; round = 0; log = []; page.hidden = true;
+  const bads = shuffle([1, 1, 1, 1, 0, 0, 0, 0, Math.random() < .5, Math.random() < .5]);
+  const lines = [...shuffle(LINES).slice(0, 7), ...shuffle(HARD).slice(0, 3)], fr = shuffle(FRIENDS);
+  plan = lines.map((l, i) => ({ l, f: fr[i], bad: !!bads[i] }));
+  $('marks').innerHTML = '<li></li>'.repeat(ROUNDS);
+  begin();
+}
+function begin() {
+  cur = plan[round]; state = 'wait'; shown = 0; committed = false;
+  $('caption').hidden = $('sfx').hidden = true; panel.className = ''; bubble.className = 'bubble short'; bubble.hidden = true;
+  friendEl.className = 'in'; setFace({});
+  later(280, () => { bubble.textContent = cur.l.o; bubble.hidden = false; tone(330, 350, .07, .06); });
+  later(1250, () => {
+    bubble.className = 'bubble'; bubble.textContent = ''; friendEl.className = 'talk';
+    state = 'lead'; t = 0; last = performance.now(); requestAnimationFrame(tick);
+  });
+}
+function tell() {
+  const { keys, ms } = tellOf(round), e = Object.assign({}, ...shuffle(TELLS[cur.bad ? 'bad' : 'good']).slice(0, keys));
+  setFace(e);
+  if (ms < Infinity) { const r = round; later(ms, () => { if (round === r && (state === 'pause' || state === 'say')) setFace({}); }); }
+}
+function enable(on) { $('hit').disabled = $('listen').disabled = !on; }
+const rest = () => cur.l.a + (cur.bad ? cur.l.bad : cur.l.good);
+function tick(now) {
+  if (!['lead', 'pause', 'say'].includes(state)) return;
+  t += Math.min(250, now - last); last = now;
+  if (state === 'lead') {
+    const n = Math.min(LEAD.length, Math.floor(t / 48)); if (bubble.textContent.length !== n) bubble.textContent = LEAD.slice(0, n);
+    if (n === LEAD.length) { state = 'pause'; t = 0; friendEl.className = ''; panel.className = 'hot'; tell(); enable(true); }
+  } else if (state === 'pause') {
+    if (t > (committed ? 200 : pauseOf(round))) { state = 'say'; t = 0; friendEl.className = 'talk'; }
+  } else {
+    const all = rest(), gap = committed ? 45 : speedOf(round);
+    while (t >= gap && shown < all.length) { t -= gap; shown++; bubble.textContent = LEAD + all.slice(0, shown); tone(300, 310, .03, .035); }
+    if (shown === all.length) return heard();
+  }
+  requestAnimationFrame(tick);
+}
+function done(kind, ok) {
+  state = 'done'; enable(false); panel.classList.remove('hot');
+  log.push({ ...cur, kind, ok, shown });
+  const m = $('marks').children[round]; m.className = ok ? 'ok' : 'ng'; m.textContent = ok ? '○' : '×';
+}
+function caption(title, sub, bad) { const c = $('caption'); c.className = bad ? 'bad' : ''; c.innerHTML = `<strong>${title}</strong><span>${sub}</span>`; c.hidden = false; }
+function next(ms) { later(ms, () => { friendEl.classList.add('out'); bubble.hidden = true; }); later(ms + 280, () => { if (++round < ROUNDS) begin(); else finish(); }); }
+
+function heard() {
+  friendEl.className = '';
+  if (cur.bad) {
+    done('frenemy', false); setFace({ mouth: 'evil', brow: 'evil', lid: .7 }); panel.classList.add('jolt');
+    tone(220, 70, .6, .25, 'sawtooth'); caption('フレネミー誕生', `${cur.f.n}の悪口を、最後まで聞いてしまった`, true); next(2000);
+  } else {
+    done('friend', true); setFace({ happy: 1, mouth: 'laugh', blush: 1 });
+    tone(660, 665, .12, .1, 'triangle'); tone(880, 885, .25, .1, 'triangle', .1); caption('友達のまま', `${cur.f.n}は、ほめてくれた`); next(1500);
+  }
+}
+function punch() {
+  if (state !== 'pause' && state !== 'say' || committed) return;
+  const early = shown === 0, left = rest().slice(shown);
+  done(cur.bad ? 'stopped' : 'wrong', cur.bad);
+  friendEl.className = ''; $('glove').classList.remove('go'); void $('glove').offsetWidth; $('glove').classList.add('go');
+  later(110, () => {
+    thud(); setFace({ dead: 1, mouth: 'ouch' }); panel.className = 'hot jolt'; friendEl.className = 'hit'; bubble.hidden = true;
+    $('sfx').textContent = shuffle(['ドゴォ', 'バキィ', 'メキョ'])[0]; $('sfx').hidden = false;
+  });
+  later(850, () => {
+    if (cur.bad) caption(early ? '一文字も言わせなかった' : 'フレネミー発生を阻止', `${cur.f.n}の「${cur.l.a.slice(shown)}<span class="black">${'■'.repeat(Math.min(cur.l.bad.length, left.length))}</span>」は、聞かずに済んだ`);
+    else {
+      $('sfx').hidden = true; bubble.className = 'bubble far short'; bubble.textContent = '…' + left + 'って、言いたかった…'; bubble.hidden = false;
+      tone(400, 200, .8, .1, 'triangle'); caption('ほめようとしていた', `${cur.f.n}は、いい友達だった`, true);
+    }
+  });
+  next(cur.bad ? 2300 : 3000);
+}
+function listen() { if (state !== 'pause' && state !== 'say' || committed) return; committed = true; enable(false); }
+/* 押した瞬間に反応させる。キーボードは F=殴る、J=聞く */
+[['hit', punch], ['listen', listen]].forEach(([id, fn]) => { $(id).addEventListener('pointerdown', e => { if (!e.button) fn(); }); $(id).addEventListener('click', fn); });
+addEventListener('keydown', e => { if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return; const k = e.key.toLowerCase(); if (k === 'f') punch(); if (k === 'j') listen(); });
+$('mute').onclick = e => { muted = !muted; e.currentTarget.textContent = muted ? '音を出す' : '音を消す'; };
+
+/* ---------- 画面 ---------- */
+function finish() {
+  state = 'end';
+  const c = k => log.filter(x => x.kind === k).length, fre = c('frenemy'), wrong = c('wrong'), stop = c('stopped'), fri = c('friend');
+  const ok = fri + stop, best = store.get(), quick = log.filter(x => x.kind === 'stopped' && !x.shown).length;
+  if (ok > best) store.set(ok);
+  const head = !fre && !wrong ? 'フレネミーのいない世界' : !fre ? (fri ? 'フレネミーはいない。友達も減った' : 'そして誰もいなくなった') : fre >= 3 ? 'フレネミーに囲まれています' : `フレネミーが${fre}人発生しました`;
+  const sum = `友達のままが${fri}人、悪口の前に殴ったのが${stop}人${quick ? `（うち${quick}人は一文字も言わせず）` : ''}。${wrong ? `ほめようとした${wrong}人も殴りました。` : ''}`;
+  const LABEL = { frenemy: 'フレネミーになった', friend: '友達のまま', stopped: '言う前に殴った', wrong: 'ほめる前に殴ってしまった' };
+  page.innerHTML = `<div><h1>${head}</h1><p>${sum}<br>${ROUNDS}人中${ok}人に正しく対応。${ok > best ? '自己ベストです。' : `自己ベストは${best}人です。`}</p>
+    <div class="actions"><button id="again">もう一回</button><button id="share">結果をシェア</button><a href="../../index.html">ゲーム一覧へ</a></div>
+    <h2>こう言っちゃなんだけど…</h2><p style="margin-top:4px">${stop ? '黒塗りは聞かずに済んだ悪口です。押すと読めますが、おすすめしません。' : ''}</p>
+    <ul id="log">${log.map(x => { const s = x.l.a + (x.bad ? x.l.bad : x.l.good); return `<li class="${x.ok ? '' : 'ng'}"><b>${x.f.n}　${LABEL[x.kind]}</b>${x.kind === 'stopped' ? s.slice(0, x.shown) + `<button aria-label="聞かなかった悪口を読む">${s.slice(x.shown)}</button>` : s}</li>`; }).join('')}</ul></div>`;
+  page.querySelectorAll('#log button').forEach(b => b.onclick = () => { b.classList.add('shown'); b.removeAttribute('aria-label'); });
+  page.hidden = false; page.scrollTop = 0; $('again').onclick = start; $('again').focus({ preventScroll: true });
+  const text = `「こう言っちゃなんだけど…」と言ってきた10人のうち、${stop + wrong}人をぶん殴り、フレネミーが${fre}人発生しました。${wrong ? `（${wrong}人はほめようとしていた）` : ''}`;
+  $('share').onclick = async e => {
+    const url = location.href.split(/[?#]/)[0], b = e.currentTarget;
+    if (navigator.share && matchMedia('(pointer: coarse)').matches) { try { await navigator.share({ text, url }); } catch {} return; }
+    try { await navigator.clipboard.writeText(text + '\n' + url); b.textContent = 'コピーしました'; } catch { prompt('コピーしてください', text + ' ' + url); }
+  };
+}
+function title() {
+  const f = FRIENDS[0], g = FRIENDS[1], box = '40 60 220 196';
+  page.innerHTML = `<div><h1 style="word-break:keep-all">こう言っちゃ<wbr>なんだけど…</h1><p>同窓会で、友達が次々とこう切り出してくる。続きが悪口なら、言い終わる前にぶん殴る。ほめ言葉なら、最後まで聞く。悪口を最後まで聞くと、その友達はフレネミーになる。</p>
+    <div class="faces"><figure>${face(g, { ...NEUTRAL, ...Object.assign({}, ...TELLS.bad) }, box)}<figcaption>悪口を言う顔<br>半目、片眉、にやり</figcaption></figure><figure>${face(f, { ...NEUTRAL, ...Object.assign({}, ...TELLS.good) }, box)}<figcaption>ほめる顔<br>目をそらす、照れる</figcaption></figure></div>
+    <div class="actions"><button id="go">同窓会に行く</button></div></div>`;
+  page.hidden = false; $('go').onclick = start;
+}
+$('marks').innerHTML = '<li></li>'.repeat(ROUNDS);
+title();
+</script>
+</body>
+</html>
