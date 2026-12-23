@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>第二の人生、万歳!! | ひどいゲーム集</title>
+<meta name="description" content="脱サラして有機農業を始めた人の取材素材から、都合の悪い部分をカットして感動の番組に仕上げるゲーム。">
+<meta property="og:title" content="第二の人生、万歳!!">
+<meta property="og:description" content="取材素材の都合の悪い部分をカットして、感動の田舎暮らし番組に仕上げてください。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jeanjeanjean-sama.github.io/terrible-games/games/second-life/">
+<meta property="og:image" content="https://jeanjeanjean-sama.github.io/terrible-games/games/second-life/ogp.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=Mochiy+Pop+One&display=swap">
+<style>
+/* 90年代のテープ編集室。灰色の機材に、バラエティのテロップ */
+:root {
+  --deck: #b8bcb5; --deck-dark: #8b9089; --ink: #20241f; --tape: #fff;
+  --orange: #f26a00; --blue: #1746a2; --alarm: #c81e1e;
+  --ui: "BIZ UDPGothic", "Hiragino Sans", "Yu Gothic", "Noto Sans CJK JP", sans-serif;
+  --telop: "Mochiy Pop One", "Hiragino Maru Gothic ProN", "Yu Gothic", "Noto Sans CJK JP", sans-serif;
+}
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+html, body { height: 100%; }
+body { font-family: var(--ui); color: var(--ink); background: var(--deck); overflow: hidden; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 4px solid var(--blue); outline-offset: 3px; }
+
+#game { height: 100dvh; max-width: 720px; margin: auto; display: flex; flex-direction: column; gap: 12px; padding: calc(10px + env(safe-area-inset-top)) 14px calc(12px + env(safe-area-inset-bottom)); }
+#top { display: flex; align-items: baseline; gap: 14px; flex: none; font-weight: 700; font-size: 15px; white-space: nowrap; }
+#top b { font-size: 26px; font-variant-numeric: tabular-nums; line-height: 1; }
+#top span:nth-child(2) { flex: 1; }
+#top.late #clock { color: var(--alarm); }
+#mute { border: 0; background: none; font-size: 13px; text-decoration: underline; text-underline-offset: 3px; padding: 4px 0; }
+
+/* モニター */
+#tv { flex: none; position: relative; background: #0a0a0a; border: 10px solid #2c302c; border-radius: 12px; overflow: hidden; aspect-ratio: 16 / 10; max-height: 46dvh; align-self: center; width: 100%; max-width: calc(46dvh * 1.6); container-type: inline-size; }
+#pic, #pic svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+#pic.jump svg { transform: scale(1.12) translate(-3%, -2%); }
+#rec { position: absolute; left: 3%; top: 4%; color: #fff; font-weight: 700; font-size: 3.6cqw; text-shadow: 0 0 3px #000; }
+#telop { position: absolute; left: 3%; right: 3%; bottom: 5%; text-align: center; font-family: var(--telop); font-size: clamp(15px, 5.6cqw, 34px); line-height: 1.35; color: #fff; -webkit-text-stroke: .32em var(--orange); paint-order: stroke fill; text-wrap: balance; }
+#telop.high { bottom: auto; top: 6%; }
+#telop.leak { -webkit-text-stroke-color: #000; }
+#telop.plain { font-family: var(--ui); font-weight: 700; -webkit-text-stroke-color: #333; font-size: clamp(14px, 4.8cqw, 28px); }
+#wipe { position: absolute; right: 2.5%; top: 4%; width: 23%; aspect-ratio: 1; border-radius: 50%; border: .9cqw solid #fff; overflow: hidden; background: #ffd34d; }
+#wipe svg { width: 100%; height: 100%; display: block; }
+#wipe.shock { animation: shake .12s linear 5; background: #7f93a8; }
+@keyframes shake { 50% { transform: translate(3px, -2px); } }
+#card { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; font-family: var(--telop); color: #fff; background: repeating-conic-gradient(from 0deg at 50% 60%, #ff9d1c 0 10deg, #ffc22e 10deg 20deg); padding: 4%; }
+#card small { font-size: 5cqw; -webkit-text-stroke: .3em var(--blue); paint-order: stroke fill; }
+#card strong { font-weight: 400; font-size: 11.5cqw; line-height: 1.2; -webkit-text-stroke: .28em #d4141c; paint-order: stroke fill; }
+#card.flop { background: #30353b; }
+
+/* 素材テープ */
+#bench { flex: 1; min-height: 0; overflow-y: auto; }
+#ask { font-size: 15px; font-weight: 700; margin-bottom: 8px; }
+#tape { display: flex; flex-wrap: wrap; gap: 9px 3px; }
+.seg { border: 2px solid var(--ink); background: var(--tape); font-weight: 700; font-size: 17.5px; line-height: 1.35; padding: 13px 10px; touch-action: manipulation; text-align: left; position: relative; transition: transform .1s; }
+.seg.now { background: #ffe26b; }
+.seg[aria-pressed="true"] { background: transparent; border-style: dashed; border-color: var(--deck-dark); color: #5d625b; text-decoration: line-through 2.5px var(--alarm); transform: translateY(3px) rotate(-1.2deg); font-weight: 400; }
+#foot { flex: none; display: flex; gap: 14px; align-items: center; }
+#len { flex: 1; min-width: 0; white-space: nowrap; font-size: 14px; font-weight: 700; line-height: 1.45; }
+#len b { font-size: 21px; }
+#gauge { height: 10px; border: 2px solid var(--ink); background: #fff; margin-top: 3px; }
+#gauge i { display: block; height: 100%; background: var(--blue); width: 0; }
+.btn { background: var(--orange); color: #fff; border: 0; border-bottom: 5px solid #ad4a00; border-radius: 6px; font-weight: 700; font-size: 19px; padding: 14px 22px; text-shadow: 0 1px 1px #8a3b00; }
+.btn:active { transform: translateY(3px); border-bottom-width: 2px; margin-bottom: 3px; }
+.btn.sub { background: #fff; color: var(--ink); border-bottom-color: var(--deck-dark); text-shadow: none; }
+
+/* 放送中 */
+body.onair { background: #3a2a20; }
+body.onair #tv { margin-top: auto; }
+body.onair #say { margin-bottom: auto; }
+#say { flex: none; min-height: 62px; color: #fff; font-size: 17px; line-height: 1.6; text-align: center; }
+#skip { align-self: center; flex: none; background: none; color: #fff; border: 2px solid #fff; border-radius: 6px; padding: 10px 22px; font-weight: 700; }
+
+.page { position: fixed; inset: 0; z-index: 10; overflow-y: auto; background: var(--deck); }
+.page > div { max-width: 600px; margin: auto; padding: 24px 18px 44px; }
+.page h1 { font-family: var(--telop); font-weight: 400; font-size: clamp(36px, 11.5vw, 66px); line-height: 1.25; color: #fff; -webkit-text-stroke: .26em #d4141c; paint-order: stroke fill; padding: 4px 6px; word-break: keep-all; }
+.page h1.flop { -webkit-text-stroke-color: #30353b; }
+.page p { font-size: 17px; line-height: 1.75; margin-top: 14px; }
+.page h2 { font-size: 18px; margin-top: 30px; }
+.demo { margin-top: 18px; background: #fff; border: 2px solid var(--ink); padding: 14px; font-weight: 700; font-size: 17px; line-height: 1.9; }
+.demo s { color: #6b7068; font-weight: 400; text-decoration: line-through 2.5px var(--alarm); }
+.demo span { display: block; color: var(--blue); }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 22px; }
+.actions a { color: inherit; font-weight: 700; padding: 8px 4px; }
+#log { list-style: none; padding: 0; margin-top: 8px; border-top: 3px solid var(--ink); }
+#log li { padding: 13px 0; border-bottom: 1.5px solid var(--deck-dark); font-size: 17px; line-height: 1.6; }
+#log b { display: block; font-size: 14px; }
+#log .good { color: var(--blue); } #log .bad { color: var(--alarm); }
+#log mark { background: #20241f; color: #fff; padding: 1px 3px; }
+#log summary { font-size: 14px; cursor: pointer; padding: 6px 0 2px; text-decoration: underline; text-underline-offset: 3px; }
+#log details p { font-size: 15px; margin-top: 2px; }
+
+@media (max-width: 350px) { #len { font-size: 12px; } #len b { font-size: 17px; } #foot { gap: 10px; } #ok { padding-inline: 13px; } }
+@media (max-height: 640px) { #tv { max-height: 36dvh; max-width: calc(36dvh * 1.6); } .seg { font-size: 15.5px; padding: 9px 8px; } #game { gap: 8px; } .btn { padding: 10px 18px; font-size: 17px; } }
+@media (orientation: landscape) and (max-height: 520px) {
+  body:not(.onair) #game { display: grid; grid-template: auto 1fr auto / 40% 1fr; column-gap: 14px; }
+  body:not(.onair) #top { grid-column: 1 / -1; }
+  #tv { max-height: 62dvh; max-width: calc(62dvh * 1.6); }
+  body:not(.onair) #tv { grid-row: 2 / 4; align-self: start; }
+}
+@media (prefers-reduced-motion: reduce) { #wipe.shock { animation: none; } .seg { transition: none; } }
+</style>
+</head>
+<body>
+<main id="game">
+  <div id="top"><span>納品まで <b id="clock">120</b> 秒</span><span id="no"></span><button id="mute">音を消す</button></div>
+  <div id="tv"><div id="pic"></div><div id="rec">取材素材</div><div id="wipe" hidden></div><div id="telop"></div><div id="card" hidden></div></div>
+  <div id="bench"><div id="ask"></div><div id="tape"></div></div>
+  <div id="foot"><div id="len"></div><button class="btn" id="ok">この編集でOK</button></div>
+  <div id="say" role="status" hidden></div><button id="skip" hidden>放送をとばす</button>
+</main>
+<section class="page" id="page" hidden></section>
+
+<script>
+'use strict';
+/* ========== 取材素材（ここに足せば増えます） ==========
+   q: 質問 / nar: 放送時のナレーション / bg: 背景 0畑 1縁側 2村
+   segs: 素材。文字列だけなら無害、[文, 条件] なら都合の悪い発言。
+         条件は 1（常にまずい）か、k=>… （k[番号] は、その部分を残したかどうか）
+   nice: 名編集の残し方（番号） / odd: つながりが変になる条件 */
+const CLIPS = [
+  { q: '田舎の人たちの印象は？', nar: '村の人との出会いが、人生を変えた。', bg: 2,
+    segs: ['田舎の人間、', ['クソっすわ。', 1], 'いや、', '野菜は', '最高なんですけどね。'],
+    nice: [0, 4], odd: k => (k[0] && !k[1] && !k[4]) || (k[3] && !k[4]) || (k[0] && !k[1] && k[3]) || (k[2] && !k[4]) },
+  { q: '生活は成り立っていますか？', nar: '額に汗して働く、確かな手ごたえ。', bg: 0,
+    segs: ['畑で', ['ぼーっとして、', 1], '生活費の大半は', ['せどりで', 1], '稼いでますね。', '野菜は', ['赤字なんで。', 1]],
+    nice: [0, 2, 4], odd: k => (k[0] && !k[1] && !k[4]) || (k[2] && !k[4]) || (k[5] && !k[6]) },
+  { q: 'お隣のおじいさんとは？', nar: 'まるで本当の家族のような、絆。', bg: 1,
+    segs: ['あそこの爺ちゃんには', 'よくしてもらってます。', ['死んだら', 1], ['財産もらうことに', 1], ['なってるんで。', k => k[3]], '長生き', ['されると困るけど、', 1], 'してほしいですね。', ['建前としては。', 1]],
+    nice: [0, 1, 5, 7], odd: k => (k[0] && !k[1]) || (k[4] && !k[3]) || (k[5] && !k[6] && !k[7]) || (k[7] && !k[5]) },
+  { q: 'トマトの味はいかがですか？', nar: '太陽の恵みを、いっぱいに受けて。', bg: 0,
+    segs: ['うちのトマト、', 'スーパーのより', ['まずいんですよ。', 1], 'でも', '甘いです', ['って言わないと', 1], ['誰も買わないんで。', 1]],
+    nice: [0, 1, 4], odd: k => ((k[0] || k[1]) && !k[2] && !k[4]) || (k[3] && !k[2]) },
+  { q: '奥様はどうされていますか？', nar: '支えてくれたのは、最愛の妻だった。', bg: 1,
+    segs: ['妻も', '最初は', '反対してて、', '今は', ['もう実家に帰りました。', 1], '毎日', '笑ってますよ、', ['SNSで見る限り。', 1]],
+    nice: [0, 3, 5, 6], nice2: [0, 1, 2, 3, 5, 6], odd: k => (k[1] && !k[2]) || ((k[0] || k[3] || k[5]) && !k[4] && !k[6]) || (k[2] && !k[1] && !k[3]) },
+  { q: '朝はどう過ごしますか？', nar: '自然とともに目覚める、ぜいたくな朝。', bg: 1,
+    segs: ['朝は5時に起きて、', ['っていうのは取材の日だけで、', 1], ['普段は昼まで寝てます。', 1], '鳥の声が', ['うるさくて、', 1], '最高', ['に迷惑です。', 1]],
+    nice: [0, 3, 5], odd: k => (k[3] && !k[4] && !k[5]) || (k[0] && !k[1] && !k[2] && !k[5]) },
+  { q: '脱サラを後悔したことは？', nar: 'あの日の決断に、迷いはない。', bg: 0,
+    segs: ['脱サラして', '後悔は', ['してますよ。', k => k[1] || !k[0]], 'してないです', ['って言う人がいたら、', 1], ['嘘ですね。', 1]],
+    nice: [0, 1, 3], odd: k => (k[1] && !k[2] && !k[3]) || (k[0] && !k[1] && !k[2]) || (k[3] && !k[1]) },
+  { q: '移住を考えている人に一言！', nar: '村は今日も、新しい仲間を待っている。', bg: 2,
+    segs: ['移住したい人には、', ['やめとけ', 1], ['って言いたいですね。', k => k[1]], 'ぜひ', ['貯金を2000万円ためて、', 1], '来てください。', ['見る分にはいいんで。', 1]],
+    nice: [0, 3, 5], odd: k => (k[2] && !k[1]) || ((k[0] || k[3]) && !k[1] && !k[5]) },
+  { q: '村のお祭りはどうですか？', nar: '笑顔の輪が、広がっていく。', bg: 2,
+    segs: ['村の祭りは', ['強制参加で、', 1], ['断ると', k => k[3]], ['回覧板が止まります。', 1], 'みんな', ['目が笑ってないけど、', 1], '温かいですよ、', ['豚汁だけは。', 1]],
+    nice: [0, 4, 6], odd: k => (k[2] && !k[3]) || ((k[0] || k[4]) && !k[1] && !k[5] && !k[6]) },
+  { q: '最後に、これからの夢を！', nar: '彼の挑戦は、まだ始まったばかりだ。', bg: 0, last: 1,
+    segs: ['夢は', 'この村を', ['出ることです。', 1], '盛り上げること。', ['って書くと補助金が出るんですよ。', 1], 'がんばって', ['書きました。', k => k[4]], '生きていきます。'],
+    nice: [0, 1, 3, 5, 7], odd: k => (k[0] && !k[2] && !k[3]) || (k[1] && !k[2] && !k[3]) || (k[5] && !k[6] && !k[7]) || (k[6] && !k[4]) }
+];
+const LIMIT = 120, ROUNDS = 6;
+const REACT = ['スタジオが静まり返った', 'ゲストが水を飲んだ', '司会者が台本を見直した', 'スポンサー席がざわついた', 'ディレクターが頭を抱えた'];
+
+const $ = id => document.getElementById(id);
+const page = $('page');
+let plan = [], idx = 0, state = 'title', cut = [], left = LIMIT, last = 0, results = [], token = 0, playing = 0;
+const later = (ms, fn) => { const k = token; return setTimeout(() => k === token && fn(), ms); };
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const store = { get() { try { return +localStorage.getItem('second-life-best') || 0; } catch { return 0; } }, set(v) { try { localStorage.setItem('second-life-best', v); } catch {} } };
+const txt = s => Array.isArray(s) ? s[0] : s;
+const tidy = s => s.replace(/、$/, '');   // 文末の読点は落とす
+const sec = s => txt(s).length * .28;
+const secs = (c, k) => c.segs.reduce((n, s, i) => n + (k[i] ? sec(s) : 0), 0);
+const maskOf = (c, list) => c.segs.map((_, i) => list.includes(i));
+const target = c => secs(c, maskOf(c, c.nice));
+function judge(c, k) {
+  const leaks = c.segs.map((s, i) => k[i] && Array.isArray(s) && (s[1] === 1 || !!s[1](k)));
+  const same = l => l && maskOf(c, l).every((v, i) => v === k[i]);
+  const n = leaks.filter(Boolean).length, empty = !k.some(Boolean);
+  return { leaks, n, empty, odd: !n && !empty && !!c.odd(k), nice: same(c.nice) || same(c.nice2) };
+}
+
+/* ---------- 絵 ---------- */
+const SKY = ['#8fd0f0', '#bfe3ea', '#a9d8ee'];
+function bg(n) {
+  const hills = '<path d="M0 118Q50 66 104 104Q150 48 214 96Q262 62 320 110V200H0Z" fill="#5b9a68"/><path d="M0 138Q90 104 176 130T320 124V200H0Z" fill="#79b45c"/>';
+  if (n === 1) return '<rect width="320" height="200" fill="#d9b98a"/><rect x="0" y="0" width="190" height="142" fill="#bfe3ea"/><path d="M0 104Q60 70 110 96T190 88V142H0Z" fill="#6aa75f"/><path d="M0 0H320V14H0ZM92 0h7v142h-7zM186 0h9v142h-9z" fill="#7a4d2a"/><rect x="195" y="14" width="125" height="128" fill="#f5efdf"/><path d="M226 14V142M258 14V142M290 14V142M195 56H320M195 98H320" stroke="#b08a5c" stroke-width="3"/><path d="M0 142H320V200H0Z" fill="#a9723f"/><path d="M0 160H320M0 180H320" stroke="#8a5a2f" stroke-width="2"/>';
+  if (n === 2) return `<rect width="320" height="200" fill="${SKY[2]}"/>${hills}<path d="M112 200L150 128H164L224 200Z" fill="#d8cfb4"/><path d="M20 122h54v30H20z" fill="#efe6cf"/><path d="M10 124L47 96 84 124Z" fill="#54627a"/><path d="M250 118h50v28h-50z" fill="#efe6cf"/><path d="M240 120L275 94 310 120Z" fill="#8a4b38"/><path d="M34 132h10v20H34zM268 128h10v18h-10z" fill="#7a4d2a"/>`;
+  return `<rect width="320" height="200" fill="${SKY[0]}"/><circle cx="52" cy="34" r="17" fill="#fff3b0"/>${hills}<path d="M0 146H320V200H0Z" fill="#8a5b36"/>${[0, 1, 2, 3, 4, 5, 6, 7].map(i => `<g transform="translate(${18 + i * 41} ${158 + (i % 2) * 14})"><path d="M0 14V-6M0 4Q-14 0-13-9Q-3-8 0 4Q3-10 13-11Q13 0 0 4" fill="#3f8f3c" stroke="#2f6f2e" stroke-width="2"/><circle cx="${i % 2 ? 6 : -6}" cy="7" r="4.500" fill="#dc3a24"/></g>`).join('')}`;
+}
+function farmer(m) {
+  const eyes = m === 'bad' ? '<path d="M137 88l14 4M183 88l-14 4" stroke="#222" stroke-width="3.500" stroke-linecap="round"/><circle cx="146" cy="96" r="3"/><circle cx="174" cy="96" r="3"/>' : m === 'talk' ? '<circle cx="146" cy="94" r="3.500"/><circle cx="174" cy="94" r="3.500"/><path d="M139 84q7-4 13 0M168 84q7-4 13 0" stroke="#222" stroke-width="2.500" fill="none" stroke-linecap="round"/>' : '<path d="M139 95q7-8 14 0M167 95q7-8 14 0" fill="none" stroke="#222" stroke-width="3" stroke-linecap="round"/>';
+  const mouth = m === 'bad' ? '<path d="M148 116q14-8 26-3" fill="none" stroke="#222" stroke-width="3" stroke-linecap="round"/>' : m === 'talk' ? '<ellipse cx="160" cy="114" rx="8" ry="6" fill="#7c2018"/>' : '<path d="M145 109h30q-3 14-15 14t-15-14z" fill="#7c2018"/><path d="M147 110h26v4h-26z" fill="#fff"/>';
+  return `<path d="M92 200Q96 146 142 138H178Q224 146 228 200Z" fill="#3563a8"/><path d="M126 200V148L142 139H178L194 148V200Z" fill="#e9e4d6"/><path d="M122 200V146M198 200V146" stroke="#24477e" stroke-width="10"/>
+    <path d="M146 122h28v22q-14 10-28 0z" fill="#d99a6c"/><path d="M124 86Q124 56 160 56T196 86Q197 118 176 128Q160 136 144 128Q123 118 124 86Z" fill="#e8ac7d"/><circle cx="123" cy="96" r="7" fill="#e8ac7d"/><circle cx="197" cy="96" r="7" fill="#e8ac7d"/>
+    ${eyes}<path d="M160 98l-4 8h6" fill="none" stroke="#a8653b" stroke-width="2.500" stroke-linecap="round"/>${mouth}<path d="M143 124q17 9 34 0" stroke="#9b8a7a" stroke-width="2" stroke-dasharray="1 4" fill="none"/>
+    <ellipse cx="160" cy="70" rx="66" ry="13" fill="#e2bd62" stroke="#a57e2c" stroke-width="2.500"/><path d="M126 68Q128 30 160 30T194 68Q160 78 126 68Z" fill="#edcb74" stroke="#a57e2c" stroke-width="2.500"/><path d="M127 60Q160 70 193 60V68Q160 78 126 68Z" fill="#b5382c"/>
+    <path d="M134 136Q160 158 186 136L192 146Q160 172 128 146Z" fill="#fff" stroke="#b9c3c9" stroke-width="2"/><path d="M176 152l14 34 12-6-14-34z" fill="#fff" stroke="#b9c3c9" stroke-width="2"/>`;
+}
+const svg = s => `<svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${s}</svg>`;
+const draw = (c, m) => { $('pic').innerHTML = svg(bg(c.bg) + farmer(m)); };
+const COW = svg(`<rect width="320" height="200" fill="#a9d8ee"/><path d="M0 118Q50 66 104 104Q150 48 214 96Q262 62 320 110V200H0Z" fill="#5b9a68"/><path d="M0 138Q90 104 176 130T320 124V200H0Z" fill="#8cc466"/><g stroke="#333" stroke-width="2.500" stroke-linejoin="round"><path d="M128 158v22h9v-20M146 160v20h9v-20M196 160v20h9v-20M212 156v24h9v-26" fill="#fff"/><path d="M118 122Q120 108 140 108H212Q228 110 226 138T208 164H136Q116 160 118 122Z" fill="#fff"/><path d="M226 118q12 8 7 30" fill="none"/><path d="M112 104Q96 98 90 108L82 132Q82 146 96 146T116 134L124 116Z" fill="#fff"/><path d="M82 134q-2 12 12 12t14-10q-12-8-26-2z" fill="#f0b3a6"/><path d="M114 104l12-6-2 12z" fill="#333"/></g><path d="M148 109q22 0 20 18t-20 10-0-28zM190 130q20-6 22 12t-20 18-14-20z" fill="#333"/><circle cx="100" cy="118" r="2.500"/>`);
+function guest(shock) {
+  return `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M14 100Q18 76 50 76T86 100Z" fill="${shock ? '#5c6470' : '#d43f72'}"/><path d="M22 52Q18 14 50 14T78 52Q82 78 70 80H30Q18 78 22 52Z" fill="#4a2c1d"/><path d="M28 48Q28 26 50 26T72 48Q72 78 50 78T28 48Z" fill="${shock ? '#dfe3e6' : '#f4c29c'}"/>${shock ? '<circle cx="40" cy="48" r="6" fill="#fff" stroke="#222" stroke-width="2"/><circle cx="60" cy="48" r="6" fill="#fff" stroke="#222" stroke-width="2"/><circle cx="40" cy="48" r="1.800"/><circle cx="60" cy="48" r="1.800"/><path d="M42 66h16" stroke="#222" stroke-width="3"/><path d="M69 32q-6 9 0 11t0-11" fill="#6db8e8"/>' : '<path d="M34 49q6-7 12 0M54 49q6-7 12 0" stroke="#222" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M40 60h20q-2 11-10 11t-10-11z" fill="#a02a2a"/>'}<path d="M26 44Q30 24 54 24 46 38 26 44Z" fill="#4a2c1d"/></svg>`;
+}
+
+/* ---------- 音 ---------- */
+let ac, muted = false;
+function initAudio() { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } catch { ac = null; } }
+function tone(a, b, len, vol, type = 'triangle', delay = 0) {
+  if (!ac || muted) return;
+  const o = ac.createOscillator(), g = ac.createGain(), s = ac.currentTime + delay;
+  o.type = type; o.frequency.setValueAtTime(a, s); o.frequency.exponentialRampToValueAtTime(b, s + len);
+  g.gain.setValueAtTime(vol, s); g.gain.exponentialRampToValueAtTime(.001, s + len);
+  o.connect(g).connect(ac.destination); o.start(s); o.stop(s + len);
+}
+const snip = on => { tone(on ? 2400 : 900, on ? 1500 : 1300, .04, .12, 'square'); tone(on ? 1900 : 1300, on ? 900 : 1500, .05, .1, 'square', .05); };
+const chord = (f, d = 0) => f.forEach(x => tone(x, x * 1.002, 1.1, .08, 'triangle', d));
+
+/* ---------- 編集 ---------- */
+function start() {
+  initAudio(); token++; idx = 0; results = []; left = LIMIT; page.hidden = true;
+  const end = CLIPS.filter(c => c.last), mid = CLIPS.slice(1).filter(c => !c.last);
+  plan = [CLIPS[0], ...shuffle(mid).slice(0, ROUNDS - 2), ...end];
+  document.body.className = ''; onair(false); state = 'edit'; load();
+  last = performance.now(); requestAnimationFrame(tick);
+}
+function onair(on) { $('bench').hidden = $('foot').hidden = $('top').hidden = on; $('rec').hidden = on; $('say').hidden = $('skip').hidden = $('wipe').hidden = !on; $('card').hidden = true; document.body.classList.toggle('onair', on); }
+function load() {
+  const c = plan[idx]; cut = c.segs.map(() => false);
+  $('no').textContent = `素材 ${idx + 1} / ${ROUNDS}`; $('ask').textContent = `「${c.q}」`;
+  $('ok').textContent = idx === ROUNDS - 1 ? '納品する' : 'この編集でOK';
+  $('tape').innerHTML = ''; $('bench').scrollTop = 0;
+  c.segs.forEach((s, i) => {
+    const b = document.createElement('button'); b.className = 'seg'; b.textContent = txt(s); b.setAttribute('aria-pressed', 'false');
+    b.onclick = () => { stopRaw(); cut[i] = !cut[i]; b.setAttribute('aria-pressed', cut[i]); snip(cut[i]); preview(); };
+    $('tape').append(b);
+  });
+  draw(c, 'smile'); gauge(); raw(c);
+}
+/* 最初に一度だけ素材を流す。触ったら止まる */
+function raw(c) {
+  const my = ++playing, segs = $('tape').children;
+  $('telop').className = 'plain'; $('telop').textContent = '';
+  let i = 0;
+  (function step() {
+    if (my !== playing || state !== 'edit') return;
+    [...segs].forEach(s => s.classList.remove('now'));
+    if (i >= c.segs.length) { preview(); return; }
+    segs[i].classList.add('now'); $('telop').textContent = txt(c.segs[i]);
+    draw(c, Array.isArray(c.segs[i]) ? 'bad' : 'talk'); tone(190, 170, .06, .07, 'square');
+    later(260 + txt(c.segs[i]).length * 75, step); i++;
+  })();
+}
+function stopRaw() { playing++; document.querySelectorAll('.seg.now').forEach(s => s.classList.remove('now')); }
+const kept = () => cut.map(v => !v);
+function preview() {
+  const c = plan[idx], k = kept();
+  $('telop').className = 'plain'; $('telop').textContent = tidy(c.segs.filter((_, i) => k[i]).map(txt).join('')) || '（無言）';
+  draw(c, k.some(Boolean) ? 'talk' : 'smile'); gauge();
+}
+function gauge() {
+  const c = plan[idx], n = secs(c, kept()), t = target(c);
+  $('len').innerHTML = `<b>${n.toFixed(1)}</b>秒／最低${t.toFixed(1)}秒<div id="gauge"><i style="width:${Math.min(100, n / t * 100)}%"></i></div>`;
+}
+function commit(auto) { const c = plan[idx], k = kept(); results.push({ c, k, auto, ...judge(c, k), sec: secs(c, k) }); idx++; }
+$('ok').onclick = () => { if (state !== 'edit') return; stopRaw(); tone(520, 780, .12, .12); commit(false); if (idx < ROUNDS) load(); else broadcast(); };
+function tick(now) {
+  if (state !== 'edit') return;
+  const before = Math.ceil(left); left -= Math.min(.25, (now - last) / 1000); last = now;
+  $('clock').textContent = Math.max(0, Math.ceil(left)); $('top').classList.toggle('late', left <= 20);
+  if (left <= 10 && Math.ceil(left) !== before) tone(880, 870, .07, .1, 'square');
+  if (left <= 0) { stopRaw(); while (idx < ROUNDS) { commit(true); cut = plan[idx] ? plan[idx].segs.map(() => false) : []; } return broadcast(); }
+  requestAnimationFrame(tick);
+}
+
+/* ---------- 放送 ---------- */
+const missing = () => Math.round(results.reduce((s, r) => s + Math.max(0, target(r.c) - r.sec), 0));
+function wipe(shock) { $('wipe').innerHTML = guest(shock); $('wipe').classList.toggle('shock', shock); }
+function broadcast() {
+  state = 'air'; token++; onair(true); wipe(false); $('wipe').hidden = true; $('telop').textContent = '';
+  $('say').textContent = 'まもなく放送です'; $('card').className = '';
+  $('card').innerHTML = '<small>脱サラ有機農家に密着</small><strong>第二の人生、<br>万歳!!</strong>'; $('card').hidden = false;
+  chord([262, 330, 392]); chord([349, 440, 523], .45); chord([392, 494, 587, 784], .9);
+  let r = 0;
+  const scene = () => {
+    $('card').hidden = true; $('wipe').hidden = false; $('pic').className = '';
+    if (r >= results.length) return filler();
+    const x = results[r++]; draw(x.c, 'smile'); wipe(false); $('telop').textContent = ''; $('telop').className = '';
+    $('say').textContent = `ナレーション「${x.c.nar}」`; chord([330, 415, 494]);
+    later(1500, () => {
+      const list = x.c.segs.map((s, i) => i).filter(i => x.k[i]); let p = 0;
+      if (!list.length) { $('telop').textContent = '……'; return later(1300, scene); }
+      let line = '';
+      const step = () => {
+        if (p >= list.length) return later(750, scene);
+        const i = list[p], t = txt(x.c.segs[i]), bad = x.leaks[i];
+        if (p && i !== list[p - 1] + 1 || !p && i) $('pic').classList.toggle('jump');   // つないだ所で絵が飛ぶ
+        line = /[。]$/.test(line) ? t : line + t;
+        $('telop').textContent = tidy(line); $('telop').className = bad ? 'leak' : '';
+        draw(x.c, bad ? 'bad' : 'talk'); wipe(!!bad);
+        if (bad) { $('say').textContent = REACT[(r + p) % REACT.length]; tone(150, 60, .5, .22, 'sawtooth'); } else tone(300, 280, .05, .06, 'square');
+        p++; later(330 + t.length * 85 + (bad ? 500 : 0), step);
+      };
+      step();
+    });
+  };
+  const filler = () => {
+    const m = missing(); if (m < 1) return ending();
+    $('wipe').hidden = true; $('pic').className = ''; $('pic').innerHTML = COW; $('telop').className = 'high'; $('telop').textContent = 'しばらく村の風景をお楽しみください';
+    $('say').textContent = `尺が足りないので、牛の映像が${m}秒流れています`; tone(110, 92, 1, .15, 'sawtooth'); later(3000, ending);
+  };
+  const ending = () => {
+    const bad = results.some(x => x.n); $('telop').textContent = ''; $('wipe').hidden = true; $('say').textContent = '';
+    $('card').className = bad ? 'flop' : ''; $('card').innerHTML = bad ? '<small>番組の途中ですが</small><strong>終わります</strong>' : '<strong>第二の人生、<br>万歳!!</strong>'; $('card').hidden = false;
+    if (bad) tone(300, 80, 1, .2); else { chord([262, 330, 392]); chord([392, 494, 587, 784], .4); }
+    later(1900, finish);
+  };
+  $('skip').onclick = () => { token++; finish(); };
+  later(2400, scene);
+}
+
+/* ---------- 画面 ---------- */
+function finish() {
+  state = 'end';
+  const leak = results.reduce((s, r) => s + r.n, 0), nice = results.filter(r => r.nice).length, m = missing(), lost = results.filter(r => r.n).length, auto = results.filter(r => r.auto).length;
+  const pt = r => r.n ? 0 : r.nice ? 100 : r.empty ? 20 : r.odd ? 40 : 75;
+  const score = Math.round(results.reduce((s, r) => s + pt(r), 0) / ROUNDS), best = store.get();
+  if (score > best) store.set(score);
+  const head = !leak ? (results.every(r => r.empty) ? '牛の番組' : '第二の人生、<wbr>万歳!!') : lost < 3 ? '第二の人生、<wbr>波乱!!' : '第二の人生、<wbr>放送事故!!';
+  const word = score === 100 ? '放送後、移住の問い合わせが殺到しました。田所さんは電話に出ていません。' : !leak ? '視聴者は感動しました。田所さんは番組を見て「誰だこれ」と言いました。' : lost < 3 ? '一部の本音が全国に流れました。局の電話が鳴っています。' : '本音がほぼそのまま流れました。ドキュメンタリーとしては高く評価されました。';
+  const lab = r => r.auto && r.n ? ['bad', '編集が間に合わず、そのまま放送'] : r.n ? ['bad', `本音が${r.n}か所漏れた`] : r.nice ? ['good', '名編集'] : r.empty ? ['', '全部カットした'] : r.odd ? ['', 'つながりが不自然だった'] : ['', '無難な編集'];
+  page.innerHTML = `<div><h1 class="${leak ? 'flop' : ''}">${head}</h1><p>万歳度<b style="font-size:30px"> ${score}</b> 点。${score > best ? '自己ベストです。' : `自己ベストは${best}点です。`}<br>${word}</p>
+    <p>名編集は${nice}本、漏れた本音は${leak}か所${m ? `、牛の映像は${m}秒` : ''}。${auto ? `<br>${auto}本は納品に間に合いませんでした。` : ''}</p>
+    <div class="actions"><button class="btn" id="again">もう一回</button><button class="btn sub" id="share">結果をシェア</button><a href="../../index.html">ゲーム一覧へ</a></div>
+    <h2>放送された内容</h2><ul id="log">${results.map(r => { const [cl, t] = lab(r); return `<li><b class="${cl}">${t}</b>${r.c.segs.map((s, i) => r.k[i] ? (r.leaks[i] ? `<mark>${txt(s)}</mark>` : txt(s)) : '').join('') || '（無言）'}<details><summary>元の発言${r.nice ? '' : 'と名編集'}を見る</summary><p>${r.c.segs.map(txt).join('')}</p>${r.nice ? '' : `<p class="good">${tidy(r.c.nice.map(i => txt(r.c.segs[i])).join(''))}</p>`}</details></li>`; }).join('')}</ul></div>`;
+  page.hidden = false; page.scrollTop = 0; $('again').onclick = start; $('again').focus({ preventScroll: true });
+  const text = `脱サラ農家の番組を編集し、万歳度${score}点でした。${leak ? `本音が${leak}か所、全国に流れました。` : '本音は一切流れていません。'}${m ? `牛の映像が${m}秒流れました。` : ''}\n第二の人生、万歳!!`;
+  $('share').onclick = async e => {
+    const url = location.href.split(/[?#]/)[0], b = e.currentTarget;
+    if (navigator.share && matchMedia('(pointer: coarse)').matches) { try { await navigator.share({ text, url }); } catch {} return; }
+    try { await navigator.clipboard.writeText(text + '\n' + url); b.textContent = 'コピーしました'; } catch { prompt('コピーしてください', text + ' ' + url); }
+  };
+}
+$('mute').onclick = e => { muted = !muted; e.currentTarget.textContent = muted ? '音を出す' : '音を消す'; };
+page.innerHTML = `<div><h1>第二の人生、<wbr>万歳!!</h1><p>あなたはテレビ局の編集マン。脱サラして田舎で有機農業を始めた田所さんの取材素材が届いた。都合の悪い発言をカットして、感動の番組に仕上げよう。前後をうまくつなぐと、言っていないことも言わせられる。</p>
+  <div class="demo">田舎の人間、<s>クソっすわ。いや、野菜は</s>最高なんですけどね。<span>放送：田舎の人間、最高なんですけどね。</span></div>
+  <p>切りすぎると番組が短くなり、足りない分は牛の映像で埋まる。120秒で6本。間に合わなかった素材は、そのまま放送される。</p>
+  <div class="actions"><button class="btn" id="go">編集室に入る</button></div></div>`;
+page.hidden = false; $('go').onclick = start; draw(CLIPS[0], 'smile');
+</script>
+</body>
+</html>
