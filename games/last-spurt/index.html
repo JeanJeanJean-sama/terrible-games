@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>神経衰弱の終盤だけやるゲーム | ひどいゲーム集</title>
+<title>神経衰弱の終盤だけやるゲーム｜「こんなゲームがあったらいいな」を作りました</title>
 <meta name="description" content="神経衰弱の、だいたい揃ってラストスパートで一気にめくっていく時間だけを味わえます。">
 <meta property="og:title" content="神経衰弱の終盤だけやるゲーム">
 <meta property="og:description" content="残り数組。場所は全部わかっている。あとは一気にめくるだけ。">
@@ -84,6 +84,8 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 .sheet p { font-size: 17.5px; line-height: 1.8; margin-top: 16px; }
 .actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 26px; }
 .actions a { color: inherit; font-weight: 800; padding: 8px 0; }
+.credit { flex-basis: 100%; font-size: 14px; line-height: 1.6; }
+.actions .credit a { font-size: inherit; font-weight: inherit; padding: 0; text-underline-offset: 3px; }
 #flash { position: absolute; inset: 0; z-index: 11; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; font-weight: 800; font-size: clamp(50px, 16vw, 92px); line-height: 1.1; text-align: center; }
 #flash small { font-size: 24px; }
 
@@ -294,7 +296,7 @@ function miss(a, b) {
 }
 
 /* ---------- 画面 ---------- */
-const MORE = label => `<div class="actions"><button class="btn" id="again">${label}</button><button class="btn plain" id="share">結果をシェア</button><a href="../../index.html">ゲーム一覧へ</a></div>`;
+const MORE = label => `<div class="actions"><button class="btn" id="again">${label}</button><button class="btn plain" id="share">結果をシェア</button><a href="../../index.html">ゲーム一覧へ</a><span class="credit">原案：<a href="https://note.com/asuka_tkmr/n/na238890f6cab">asuka_tkmrさん「こんなゲームがあったらいいな2026」</a></span></div>`;
 function result(html, text) {
   state = 'end'; $('flash').hidden = true; $('streak').textContent = '';
   sheet.innerHTML = `<div>${html}</div>`; sheet.hidden = false; sheet.scrollTop = 0;
@@ -321,7 +323,7 @@ function finish() {
 function title() {
   my = 0; foe = 0; hud();
   $('line').textContent = '早くめくりなよ';
-  sheet.innerHTML = `<div><h1>神経衰弱の終盤だけやるゲーム</h1><p>残りは数組。カードの場所はもう全部わかっている。親戚5人を相手に、残りを一気に取って逆転しよう。一度でも間違えると、残りは全部相手に取られる。</p><div class="actions"><button class="btn" id="startBtn">終盤から始める</button></div></div>`;
+  sheet.innerHTML = `<div><h1>神経衰弱の終盤だけやるゲーム</h1><p>残りは数組。カードの場所はもう全部わかっている。親戚5人を相手に、残りを一気に取って逆転しよう。一度でも間違えると、残りは全部相手に取られる。</p><div class="actions"><button class="btn" id="startBtn">終盤から始める</button><span class="credit">原案：<a href="https://note.com/asuka_tkmr/n/na238890f6cab">asuka_tkmrさん「こんなゲームがあったらいいな2026」</a></span></div></div>`;
   $('startBtn').onclick = start;
 }
 $('ready').onclick = go;

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>こう言っちゃなんだけど… | ひどいゲーム集</title>
+<title>こう言っちゃなんだけど…｜「こんなゲームがあったらいいな」を作りました</title>
 <meta name="description" content="友達の「こう言っちゃなんだけど…」の続きを予想して、悪口なら聞かずにぶん殴り、ほめ言葉なら聞くゲーム。">
 <meta property="og:title" content="こう言っちゃなんだけど…">
 <meta property="og:description" content="続きが悪口なら、聞かずにぶん殴る。ほめ言葉なら、聞く。">
@@ -89,6 +89,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .actions button { font-family: var(--shout); font-size: 19px; border: 4px solid var(--red); background: var(--red); color: #fff; padding: 13px 22px; }
 .actions button + button { background: #fff; color: var(--ink); border-color: var(--ink); }
 .actions a { color: inherit; font-size: 17px; padding: 8px 4px; }
+.credit { flex-basis: 100%; font-size: 14px; line-height: 1.6; }
+.actions .credit a { font-size: inherit; font-weight: inherit; padding: 0; text-underline-offset: 3px; }
 #log { list-style: none; padding: 0; border-top: 4px solid var(--ink); margin-top: 8px; }
 #log li { border-bottom: 2px solid var(--ink); padding: 12px 0; font-size: 17px; line-height: 1.6; }
 #log b { font-weight: 400; font-size: 15px; display: block; }
@@ -349,7 +351,7 @@ function finish() {
   const sum = `友達のままが${fri}人、悪口の前に殴ったのが${stop}人${quick ? `（うち${quick}人は一文字も言わせず）` : ''}。${wrong ? `ほめようとした${wrong}人も殴りました。` : ''}`;
   const LABEL = { frenemy: 'フレネミーになった', friend: '友達のまま', stopped: '言う前に殴った', wrong: 'ほめる前に殴ってしまった' };
   page.innerHTML = `<div><h1>${head}</h1><p>${sum}<br>${ROUNDS}人中${ok}人に正しく対応。${ok > best ? '自己ベストです。' : `自己ベストは${best}人です。`}</p>
-    <div class="actions"><button id="again">もう一回</button><button id="share">結果をシェア</button><a href="../../index.html">ゲーム一覧へ</a></div>
+    <div class="actions"><button id="again">もう一回</button><button id="share">結果をシェア</button><a href="../../index.html">ゲーム一覧へ</a><span class="credit">原案：<a href="https://note.com/asuka_tkmr/n/na238890f6cab">asuka_tkmrさん「こんなゲームがあったらいいな2026」</a></span></div>
     <h2>こう言っちゃなんだけど…</h2><p style="margin-top:4px">${stop ? '黒塗りは聞かずに済んだ悪口です。押すと読めますが、おすすめしません。' : ''}</p>
     <ul id="log">${log.map(x => { const s = x.l.a + (x.bad ? x.l.bad : x.l.good); return `<li class="${x.ok ? '' : 'ng'}"><b>${x.f.n}　${LABEL[x.kind]}</b>${x.kind === 'stopped' ? s.slice(0, x.shown) + `<button aria-label="聞かなかった悪口を読む">${s.slice(x.shown)}</button>` : s}</li>`; }).join('')}</ul></div>`;
   page.querySelectorAll('#log button').forEach(b => b.onclick = () => { b.classList.add('shown'); b.removeAttribute('aria-label'); });
@@ -365,7 +367,7 @@ function title() {
   const f = FRIENDS[0], g = FRIENDS[1], box = '40 60 220 196';
   page.innerHTML = `<div><h1 style="word-break:keep-all">こう言っちゃ<wbr>なんだけど…</h1><p>同窓会で、友達が次々とこう切り出してくる。続きが悪口なら、言い終わる前にぶん殴る。ほめ言葉なら、最後まで聞く。悪口を最後まで聞くと、その友達はフレネミーになる。</p>
     <div class="faces"><figure>${face(g, { ...NEUTRAL, ...Object.assign({}, ...TELLS.bad) }, box)}<figcaption>悪口を言う顔<br>半目、片眉、にやり</figcaption></figure><figure>${face(f, { ...NEUTRAL, ...Object.assign({}, ...TELLS.good) }, box)}<figcaption>ほめる顔<br>目をそらす、照れる</figcaption></figure></div>
-    <div class="actions"><button id="go">同窓会に行く</button></div></div>`;
+    <div class="actions"><button id="go">同窓会に行く</button><span class="credit">原案：<a href="https://note.com/asuka_tkmr/n/na238890f6cab">asuka_tkmrさん「こんなゲームがあったらいいな2026」</a></span></div></div>`;
   page.hidden = false; $('go').onclick = start;
 }
 $('marks').innerHTML = '<li></li>'.repeat(ROUNDS);

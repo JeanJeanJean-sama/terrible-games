@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>第二の人生、万歳!! | ひどいゲーム集</title>
+<title>第二の人生、万歳!!｜「こんなゲームがあったらいいな」を作りました</title>
 <meta name="description" content="脱サラして有機農業を始めた人の取材素材から、都合の悪い部分をカットして感動の番組に仕上げるゲーム。">
 <meta property="og:title" content="第二の人生、万歳!!">
 <meta property="og:description" content="取材素材の都合の悪い部分をカットして、感動の田舎暮らし番組に仕上げてください。">
@@ -88,6 +88,8 @@ body.onair #say { margin-bottom: auto; }
 .demo span { display: block; color: var(--blue); }
 .actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 22px; }
 .actions a { color: inherit; font-weight: 700; padding: 8px 4px; }
+.credit { flex-basis: 100%; font-size: 14px; line-height: 1.6; }
+.actions .credit a { font-size: inherit; font-weight: inherit; padding: 0; text-underline-offset: 3px; }
 #log { list-style: none; padding: 0; margin-top: 8px; border-top: 3px solid var(--ink); }
 #log li { padding: 13px 0; border-bottom: 1.5px solid var(--deck-dark); font-size: 17px; line-height: 1.6; }
 #log b { display: block; font-size: 14px; }
@@ -330,7 +332,7 @@ function finish() {
   const lab = r => r.auto && r.n ? ['bad', '編集が間に合わず、そのまま放送'] : r.n ? ['bad', `本音が${r.n}か所漏れた`] : r.nice ? ['good', '名編集'] : r.empty ? ['', '全部カットした'] : r.odd ? ['', 'つながりが不自然だった'] : ['', '無難な編集'];
   page.innerHTML = `<div><h1 class="${leak ? 'flop' : ''}">${head}</h1><p>万歳度<b style="font-size:30px"> ${score}</b> 点。${score > best ? '自己ベストです。' : `自己ベストは${best}点です。`}<br>${word}</p>
     <p>名編集は${nice}本、漏れた本音は${leak}か所${m ? `、牛の映像は${m}秒` : ''}。${auto ? `<br>${auto}本は納品に間に合いませんでした。` : ''}</p>
-    <div class="actions"><button class="btn" id="again">もう一回</button><button class="btn sub" id="share">結果をシェア</button><a href="../../index.html">ゲーム一覧へ</a></div>
+    <div class="actions"><button class="btn" id="again">もう一回</button><button class="btn sub" id="share">結果をシェア</button><a href="../../index.html">ゲーム一覧へ</a><span class="credit">原案：<a href="https://note.com/asuka_tkmr/n/na238890f6cab">asuka_tkmrさん「こんなゲームがあったらいいな2026」</a></span></div>
     <h2>放送された内容</h2><ul id="log">${results.map(r => { const [cl, t] = lab(r); return `<li><b class="${cl}">${t}</b>${r.c.segs.map((s, i) => r.k[i] ? (r.leaks[i] ? `<mark>${txt(s)}</mark>` : txt(s)) : '').join('') || '（無言）'}<details><summary>元の発言${r.nice ? '' : 'と名編集'}を見る</summary><p>${r.c.segs.map(txt).join('')}</p>${r.nice ? '' : `<p class="good">${tidy(r.c.nice.map(i => txt(r.c.segs[i])).join(''))}</p>`}</details></li>`; }).join('')}</ul></div>`;
   page.hidden = false; page.scrollTop = 0; $('again').onclick = start; $('again').focus({ preventScroll: true });
   const text = `脱サラ農家の番組を編集し、万歳度${score}点でした。${leak ? `本音が${leak}か所、全国に流れました。` : '本音は一切流れていません。'}${m ? `牛の映像が${m}秒流れました。` : ''}\n第二の人生、万歳!!`;
@@ -344,7 +346,7 @@ $('mute').onclick = e => { muted = !muted; e.currentTarget.textContent = muted ?
 page.innerHTML = `<div><h1>第二の人生、<wbr>万歳!!</h1><p>あなたはテレビ局の編集マン。脱サラして田舎で有機農業を始めた田所さんの取材素材が届いた。都合の悪い発言をカットして、感動の番組に仕上げよう。前後をうまくつなぐと、言っていないことも言わせられる。</p>
   <div class="demo">田舎の人間、<s>クソっすわ。いや、野菜は</s>最高なんですけどね。<span>放送：田舎の人間、最高なんですけどね。</span></div>
   <p>切りすぎると番組が短くなり、足りない分は牛の映像で埋まる。120秒で6本。間に合わなかった素材は、そのまま放送される。</p>
-  <div class="actions"><button class="btn" id="go">編集室に入る</button></div></div>`;
+  <div class="actions"><button class="btn" id="go">編集室に入る</button><span class="credit">原案：<a href="https://note.com/asuka_tkmr/n/na238890f6cab">asuka_tkmrさん「こんなゲームがあったらいいな2026」</a></span></div></div>`;
 page.hidden = false; $('go').onclick = start; draw(CLIPS[0], 'smile');
 </script>
 </body>
